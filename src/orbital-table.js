@@ -1,3 +1,32 @@
+export function makeDrainGuides(bounds, drain) {
+  const rise = 32;
+  return [
+    { outer: { x: bounds.left, y: bounds.bottom - rise }, inner: { x: drain.left, y: bounds.bottom } },
+    { outer: { x: bounds.right, y: bounds.bottom - rise }, inner: { x: drain.right, y: bounds.bottom } },
+  ];
+}
+
+export function drawDrainGuides(ctx, guides) {
+  ctx.save();
+  for (const { outer, inner } of guides) {
+    ctx.beginPath();
+    ctx.moveTo(outer.x, outer.y);
+    ctx.lineTo(inner.x, inner.y);
+    ctx.lineTo(outer.x, inner.y);
+    ctx.closePath();
+    ctx.fillStyle = '#264559';
+    ctx.fill();
+
+    ctx.beginPath();
+    ctx.moveTo(outer.x, outer.y);
+    ctx.lineTo(inner.x, inner.y);
+    ctx.lineWidth = 2;
+    ctx.strokeStyle = '#84c4da';
+    ctx.stroke();
+  }
+  ctx.restore();
+}
+
 export const orbitalLaunch = { x: 192.5, y: 114, vx: 0, vy: 0, radius: 9 };
 
 export const planets = [

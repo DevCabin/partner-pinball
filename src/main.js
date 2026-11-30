@@ -4,7 +4,7 @@ import { advanceDock, enterDock } from './docking.js';
 import { advanceFlipper, flipperTip, makeFlipper, resolveFlipper } from './flippers.js';
 import { addPoints, createGame, launchBall, loseBall, pauseGame, resumeGame } from './game.js';
 import { bindFlipperInput } from './input.js';
-import { drawBall, drawBlackHole, drawPads, drawPlanet, drawStars, orbitalLaunch, pads, planets } from './orbital-table.js';
+import { drawBall, drawBlackHole, drawDrainGuides, drawPads, drawPlanet, drawStars, makeDrainGuides, orbitalLaunch, pads, planets } from './orbital-table.js';
 import { resolveBumper, stepBall } from './physics.js';
 import { advanceRamp, drawRamp, enterRamp, ramp } from './ramp.js';
 
@@ -23,14 +23,17 @@ const table = { width: 300, height: 500 };
 const wall = { inset: 12, lineWidth: 4 };
 const innerEdge = wall.inset + wall.lineWidth / 2;
 const drain = { left: 102, right: 198 };
+const bounds = {
+  left: innerEdge,
+  right: table.width - innerEdge,
+  top: innerEdge,
+  bottom: table.height - innerEdge,
+};
+const guides = makeDrainGuides(bounds, drain);
 const physics = {
-  bounds: {
-    left: innerEdge,
-    right: table.width - innerEdge,
-    top: innerEdge,
-    bottom: table.height - innerEdge,
-  },
+  bounds,
   drain,
+  guides,
   gravity: 560, // Table units per second squared.
   restitution: 0.78,
 };
@@ -191,6 +194,7 @@ function draw() {
   ctx.lineTo(drain.right, bottomEdge);
   ctx.stroke();
 
+  drawDrainGuides(ctx, guides);
   drawRamp(ctx, rampLights);
   drawPads(ctx, docking?.pad);
   drawBlackHole(ctx, blackHole, blackHoleState.remaining);

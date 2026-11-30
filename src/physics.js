@@ -1,5 +1,5 @@
 // Advance one fixed step. Mutates the ball's position and velocity.
-export function stepBall(ball, dt, { bounds, drain, gravity, restitution }) {
+export function stepBall(ball, dt, { bounds, drain, guides, gravity, restitution }) {
   ball.vy += gravity * dt;
   ball.x += ball.vx * dt;
   ball.y += ball.vy * dt;
@@ -20,6 +20,8 @@ export function stepBall(ball, dt, { bounds, drain, gravity, restitution }) {
   if (ball.y <= top) {
     ball.y = top;
     if (ball.vy < 0) ball.vy = -ball.vy * restitution;
+  } else if (guides?.some(guide => resolveDrainGuide(ball, guide))) {
+    return;
   } else if (ball.y >= bottom) {
     if (drain) {
       const fits = ball.x - ball.radius >= drain.left && ball.x + ball.radius <= drain.right;
@@ -33,6 +35,42 @@ export function stepBall(ball, dt, { bounds, drain, gravity, restitution }) {
       ball.vy = bounce < -20 ? bounce : 0;
     }
   }
+}
+
+// The slope redirects gravity toward the drain instead of reflecting straight up.
+export function resolveDrainGuide(ball, { outer, inner }) {
+  const dx = inner.x - outer.x;
+  const dy = inner.y - outer.y;
+  const length = Math.hypot(dx, dy);
+  const along = ((ball.x - outer.x) * dx + (ball.y - outer.y) * dy) / (length * length);
+  if (along < 0 || ball.y > inner.y) return false;
+
+  let nx = Math.sign(dx) * dy / length;
+  let ny = -Math.abs(dx) / length;
+  let distance = (ball.x - outer.x) * nx + (ball.y - outer.y) * ny;
+
+  if (along > 1) {
+    // Round the last contact off the tip so the ball can roll into the gap.
+    const tipX = ball.x - inner.x;
+    const tipY = ball.y - inner.y;
+    if (tipX * dx <= 0) return false;
+    distance = Math.hypot(tipX, tipY);
+    nx = tipX / distance;
+    ny = tipY / distance;
+  }
+  if (distance >= ball.radius || distance < -ball.radius) return false;
+
+  const overlap = ball.radius - distance;
+  ball.x += nx * overlap;
+  ball.y += ny * overlap;
+  const normalSpeed = ball.vx * nx + ball.vy * ny;
+  if (normalSpeed < 0) {
+    // Softer than the walls: keep the downhill component, not a tall bounce.
+    const bounce = normalSpeed < -70 ? 0.12 : 0;
+    ball.vx -= (1 + bounce) * normalSpeed * nx;
+    ball.vy -= (1 + bounce) * normalSpeed * ny;
+  }
+  return true;
 }
 
 // Resolve one circular bumper contact. A hit is an event, not an overlap.
