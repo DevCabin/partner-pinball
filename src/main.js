@@ -6,6 +6,7 @@ import { bindFlipperInput } from './input.js';
 import { drawBall, drawBlackHole, drawDrainGuides, drawPads, drawPlanet, drawStars, planets } from './orbital-table.js';
 import { createOrbitalTurn, drain, guides, hitFeedbackSeconds, multiballTarget, stepOrbitalTurn, table, wall } from './orbital-turn.js';
 import { drawRamp, ramp } from './ramp.js';
+import { drawUfo, drawUfoPath } from './ufo.js';
 
 const canvas = document.querySelector('#table');
 const ctx = canvas.getContext('2d');
@@ -84,6 +85,12 @@ function showTurnEvent(event) {
     case 'ramp-done':
       status.textContent = `Ramp complete: +${ramp.lights.length * ramp.pointsPerLight}.`;
       break;
+    case 'ufo-entered':
+      status.textContent = 'UFO incoming.';
+      break;
+    case 'ufo-hit':
+      status.textContent = `UFO destroyed: +${event.points}.`;
+      break;
     case 'docked':
       status.textContent = `${event.name} dock: +${event.points}`;
   }
@@ -133,6 +140,7 @@ function draw() {
   ctx.setTransform(scale, 0, 0, scale, offsetX, offsetY);
 
   drawStars(ctx);
+  drawUfoPath(ctx);
   ctx.strokeStyle = '#89c4ef';
   ctx.lineWidth = wall.lineWidth;
   const inset = wall.inset;
@@ -167,6 +175,8 @@ function draw() {
     ctx.strokeStyle = '#92e4da';
     ctx.stroke();
   }
+
+  drawUfo(ctx, turn.ufo, reducedMotion.matches);
 
   if (game.phase === 'ready' || game.phase === 'in-play' || game.phase === 'paused') {
     for (const { ball } of turn.balls) drawBall(ctx, ball);

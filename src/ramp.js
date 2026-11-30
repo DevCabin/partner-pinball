@@ -1,3 +1,5 @@
+import { makeTrack, pointAtDistance } from './track.js';
+
 const knots = [
   [242, 350], [259, 311], [270, 254], [271, 185], [263, 143],
   [245, 117], [220, 103], [185, 95], [149, 96], [113, 106],
@@ -9,30 +11,7 @@ const rideSpeed = 330;
 const entranceWidth = 58;
 const trackWidth = 20;
 
-function interpolate(a, b, c, d, t) {
-  return 0.5 * ((2 * b) + (c - a) * t
-    + (2 * a - 5 * b + 4 * c - d) * t * t
-    + (3 * b - a - 3 * c + d) * t * t * t);
-}
-
-function makeTrack() {
-  const path = [{ x: knots[0][0], y: knots[0][1], distance: 0 }];
-  for (let i = 0; i < knots.length - 1; i++) {
-    const a = knots[Math.max(0, i - 1)], b = knots[i];
-    const c = knots[i + 1], d = knots[Math.min(knots.length - 1, i + 2)];
-    for (let n = 1; n <= samplesPerCurve; n++) {
-      const t = n / samplesPerCurve;
-      const x = interpolate(a[0], b[0], c[0], d[0], t);
-      const y = interpolate(a[1], b[1], c[1], d[1], t);
-      const previous = path.at(-1);
-      const distance = previous.distance + Math.hypot(x - previous.x, y - previous.y);
-      path.push({ x, y, distance });
-    }
-  }
-  return path;
-}
-
-const path = makeTrack();
+const path = makeTrack(knots, samplesPerCurve);
 export const ramp = {
   path,
   entry: path[0],
@@ -59,13 +38,9 @@ export function enterRamp(ball, previous) {
 
 export function advanceRamp(ball, ride, dt) {
   ride.distance = Math.min(ramp.exit.distance, ride.distance + rideSpeed * dt);
-  const after = path.findIndex(point => point.distance >= ride.distance);
-  if (after > 0) {
-    const a = path[after - 1], b = path[after];
-    const t = (ride.distance - a.distance) / (b.distance - a.distance);
-    ball.x = a.x + (b.x - a.x) * t;
-    ball.y = a.y + (b.y - a.y) * t;
-  }
+  const point = pointAtDistance(path, ride.distance);
+  ball.x = point.x;
+  ball.y = point.y;
 
   // Move the light cursor forward only. Each lamp can pay once per ride.
   const previous = ride.lit;

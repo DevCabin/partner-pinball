@@ -50,3 +50,9 @@ Three black-hole catches before a turn ends arm Multiball. The third hit still c
 Before this feature, the simulation tracked one ball. Now each entry in the turn's ball list owns its own bumper contacts, black-hole timer, dock and ramp ride. Each tick advances every ball and emits events that the page translates into scores and messages. If there's a second ball to release, the simulation appends it after the current tick so it starts moving on the next one.
 
 The release goes from locked to armed to released, never backward during a turn. A fourth catch still deducts points but can't spawn a third ball. A drain removes just that ball from the list. Only an empty list uses up one of the three turns. The hole ejects a little more gently so the ball returns to a flipper and a repeat catch is possible with another shot.
+
+## UFO flyby
+
+The faint dashed line is a flight path, not a rail the ball rolls on. Keep a single turn alive for more than ten seconds of unpaused play and one UFO enters from the left. It crosses slowly along the route. A direct hit destroys it, awards 500 points once, and leaves the ball in play. A missed UFO leaves at the right wall and does not come back until a later turn.
+
+The ramp and UFO now share the same distance-along-a-curve helper. The turn has its own UFO clock and states: waiting, flying, exploding, and spent. Only balls in ordinary play can hit it; a ball on the ramp, in a dock, or in the black hole is on a different layer of the game. Pause stops the UFO clock and motion. Reduced-motion settings use a fading glow instead of expanding debris.

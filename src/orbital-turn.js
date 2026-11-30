@@ -4,6 +4,7 @@ import { resolveFlipper } from './flippers.js';
 import { makeDrainGuides, orbitalLaunch, pads, planets } from './orbital-table.js';
 import { resolveBumper, stepBall } from './physics.js';
 import { advanceRamp, enterRamp } from './ramp.js';
+import { createUfo, stepUfo } from './ufo.js';
 
 export const table = { width: 300, height: 500 };
 export const wall = { inset: 12, lineWidth: 4 };
@@ -37,6 +38,7 @@ export function createOrbitalTurn() {
     multiball: 'locked',
     planetFlashes: planets.map(() => 0),
     rampLights: 0,
+    ufo: createUfo(),
   };
 }
 
@@ -137,6 +139,10 @@ export function stepOrbitalTurn(turn, flippers, dt) {
   const [first, second] = turn.balls;
   if (second && free(first) && free(second)) resolveBallPair(first.ball, second.ball);
   turn.balls = turn.balls.filter(({ ball }) => ball.y - ball.radius < table.height);
+  if (turn.balls.length) {
+    const event = stepUfo(turn.ufo, turn.balls.filter(free).map(actor => actor.ball), dt);
+    if (event) events.push(event);
+  }
 
   // Queue the extra ball after the iteration so it begins on the next tick.
   if (events.some(event => event.type === 'multiball-released')) turn.balls.push(createBall());
