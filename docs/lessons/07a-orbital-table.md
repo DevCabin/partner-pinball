@@ -42,3 +42,11 @@ Tap either flipper (or press a left or right arrow key) to launch the waiting ba
 ## Bottom corner guides
 
 Two shallow triangle wedges fill the bottom corners below the flippers. They share their slope coordinates with the renderer. A falling ball keeps its speed *along* the slope, but the guide takes out most of the speed driving it *into* the surface. Gravity then keeps the ball rolling toward the drain instead of leaving it parked in a flat corner.
+
+## Multiball
+
+Three black-hole catches before a turn ends arm Multiball. The third hit still costs 300, but also shakes the playfield and announces the bonus. When the hole ejects that ball after its normal two-second countdown, a second ball begins at the starting gap. Reduced-motion settings keep the gold border and text cue without the shake.
+
+Before this feature, the simulation tracked one ball. Now each entry in the turn's ball list owns its own bumper contacts, black-hole timer, dock and ramp ride. Each tick advances every ball and emits events that the page translates into scores and messages. If there's a second ball to release, the simulation appends it after the current tick so it starts moving on the next one.
+
+The release goes from locked to armed to released, never backward during a turn. A fourth catch still deducts points but can't spawn a third ball. A drain removes just that ball from the list. Only an empty list uses up one of the three turns. The hole ejects a little more gently so the ball returns to a flipper and a repeat catch is possible with another shot.

@@ -55,7 +55,7 @@ export function drawStars(ctx) {
   }
 }
 
-export function drawPads(ctx, activePad) {
+export function drawPads(ctx, activePads) {
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
   ctx.font = '700 21px system-ui, sans-serif';
@@ -63,7 +63,7 @@ export function drawPads(ctx, activePad) {
   for (const pad of pads) {
     const left = pad.x - pad.width / 2;
     const right = pad.x + pad.width / 2;
-    const active = pad === activePad;
+    const active = activePads.includes(pad);
     ctx.fillStyle = active ? '#345974' : '#182547';
     ctx.fillRect(left, 25, pad.width, pad.entryY - 25);
     ctx.strokeStyle = active ? '#fff0a5' : '#89aecf';

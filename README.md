@@ -1,6 +1,6 @@
 # Partner Pinball
 
-A mobile-first pinball game built lesson by lesson with vanilla JavaScript, Canvas 2D, and Vite. The Orbital Table is a three-ball space pinball round with three 50-point planets, bonus docking lanes, a black hole, and a five-light ramp. Tap either flipper or press a left/right arrow key to launch. Use Pause or P to pause.
+A mobile-first pinball game built lesson by lesson with vanilla JavaScript, Canvas 2D, and Vite. The Orbital Table is a three-ball space pinball round with three 50-point planets, bonus docking lanes, a black hole, a five-light ramp, and multiball after three black-hole catches in one turn. Tap either flipper or press a left/right arrow key to launch. Use Pause or P to pause.
 
 ## Run locally
 

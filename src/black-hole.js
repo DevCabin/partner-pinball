@@ -28,7 +28,7 @@ export function advanceBlackHole(ball, state, dt, hole = blackHole) {
   // Start just outside the rim and aim away from the left wall.
   ball.x = hole.x + hole.radius + ball.radius + 1;
   ball.y = hole.y;
-  ball.vx = 245;
+  ball.vx = 220;
   ball.vy = -90;
   return true;
 }

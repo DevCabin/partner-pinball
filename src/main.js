@@ -1,12 +1,11 @@
 import './style.css';
-import { advanceBlackHole, blackHole, createBlackHoleState, enterBlackHole } from './black-hole.js';
-import { advanceDock, enterDock } from './docking.js';
-import { advanceFlipper, flipperTip, makeFlipper, resolveFlipper } from './flippers.js';
+import { blackHole } from './black-hole.js';
+import { advanceFlipper, flipperTip, makeFlipper } from './flippers.js';
 import { addPoints, createGame, launchBall, loseBall, pauseGame, resumeGame } from './game.js';
 import { bindFlipperInput } from './input.js';
-import { drawBall, drawBlackHole, drawDrainGuides, drawPads, drawPlanet, drawStars, makeDrainGuides, orbitalLaunch, pads, planets } from './orbital-table.js';
-import { resolveBumper, stepBall } from './physics.js';
-import { advanceRamp, drawRamp, enterRamp, ramp } from './ramp.js';
+import { drawBall, drawBlackHole, drawDrainGuides, drawPads, drawPlanet, drawStars, planets } from './orbital-table.js';
+import { createOrbitalTurn, drain, guides, hitFeedbackSeconds, multiballTarget, stepOrbitalTurn, table, wall } from './orbital-turn.js';
+import { drawRamp, ramp } from './ramp.js';
 
 const canvas = document.querySelector('#table');
 const ctx = canvas.getContext('2d');
@@ -19,33 +18,9 @@ const input = bindFlipperInput({
   right: document.querySelector('#right-flipper'),
 }, startFromFlipper);
 
-const table = { width: 300, height: 500 };
-const wall = { inset: 12, lineWidth: 4 };
-const innerEdge = wall.inset + wall.lineWidth / 2;
-const drain = { left: 102, right: 198 };
-const bounds = {
-  left: innerEdge,
-  right: table.width - innerEdge,
-  top: innerEdge,
-  bottom: table.height - innerEdge,
-};
-const guides = makeDrainGuides(bounds, drain);
-const physics = {
-  bounds,
-  drain,
-  guides,
-  gravity: 560, // Table units per second squared.
-  restitution: 0.78,
-};
-const ball = { ...orbitalLaunch };
 const flippers = { left: makeFlipper(68, 1), right: makeFlipper(232, -1) };
-const planetContacts = planets.map(() => ({ active: false, hitTime: 0 }));
-const hitFeedbackSeconds = 0.28;
 const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
-let docking = null;
-let rampRide = null;
-let rampLights = 0;
-let blackHoleState = createBlackHoleState();
+let turn = createOrbitalTurn();
 let game = createGame();
 
 const step = 1 / 120; // Seconds per simulation update.
@@ -73,68 +48,45 @@ function resize(cssWidth, cssHeight) {
 }
 
 function update(dt) {
-  for (const contact of planetContacts) {
-    contact.hitTime = Math.max(0, contact.hitTime - dt);
-  }
   for (const [side, flipper] of Object.entries(flippers)) {
     advanceFlipper(flipper, input.held(side), dt);
   }
   if (game.phase !== 'in-play') return;
 
-  if (rampRide) {
-    const result = advanceRamp(ball, rampRide, dt);
-    rampLights = rampRide.lit;
-    if (result.points) changeScore(result.points);
-    if (result.done) {
-      rampRide = null;
-      status.textContent = `Ramp complete: +${ramp.lights.length * ramp.pointsPerLight}.`;
-    }
-    return;
+  for (const event of stepOrbitalTurn(turn, Object.values(flippers), dt)) {
+    if (event.points) changeScore(event.points);
+    showTurnEvent(event);
   }
+  if (!turn.balls.length && loseBall(game)) updateHud();
+}
 
-  if (blackHoleState.remaining > 0) {
-    if (advanceBlackHole(ball, blackHoleState, dt)) {
+function showTurnEvent(event) {
+  switch (event.type) {
+    case 'captured':
+      status.textContent = turn.multiball === 'locked'
+        ? `Black hole: −${blackHole.penalty} · ${turn.blackHoleHits}/${multiballTarget}`
+        : `Black hole: −${blackHole.penalty}`;
+      break;
+    case 'multiball-armed':
+      canvas.classList.add('multiball-alert');
+      status.textContent = 'MULTIBALL! Second ball incoming.';
+      break;
+    case 'multiball-released':
+      canvas.classList.remove('multiball-alert');
+      status.textContent = 'MULTIBALL! Two balls in play.';
+      break;
+    case 'ejected':
       status.textContent = 'Ejected. Back in play.';
-    }
-    return;
+      break;
+    case 'ramp-start':
+      status.textContent = 'Ramp: 100 per light.';
+      break;
+    case 'ramp-done':
+      status.textContent = `Ramp complete: +${ramp.lights.length * ramp.pointsPerLight}.`;
+      break;
+    case 'docked':
+      status.textContent = `${event.name} dock: +${event.points}`;
   }
-
-  if (docking) {
-    if (advanceDock(ball, docking, dt)) docking = null;
-    return;
-  }
-
-  const previous = { x: ball.x, y: ball.y };
-  stepBall(ball, dt, physics);
-  for (const [index, planet] of planets.entries()) {
-    const contact = planetContacts[index];
-    if (resolveBumper(ball, planet, contact) === 'bumper-hit') {
-      contact.hitTime = hitFeedbackSeconds;
-      changeScore(planet.points);
-    }
-  }
-  for (const flipper of Object.values(flippers)) resolveFlipper(ball, flipper);
-
-  rampRide = enterRamp(ball, previous);
-  if (rampRide) {
-    rampLights = 0;
-    status.textContent = 'Ramp: 100 per light.';
-    return;
-  }
-
-  if (enterBlackHole(ball, blackHoleState, dt)) {
-    changeScore(-blackHole.penalty);
-    status.textContent = `Black hole: −${blackHole.penalty} · ${blackHole.holdSeconds}s`;
-    return;
-  }
-
-  docking = enterDock(ball, previous, pads);
-  if (docking) {
-    changeScore(docking.pad.points);
-    status.textContent = `${docking.pad.name} dock: +${docking.pad.points}`;
-  }
-
-  if (ball.y - ball.radius >= table.height && loseBall(game)) updateHud();
 }
 
 function changeScore(delta) {
@@ -160,9 +112,11 @@ function updateHud() {
   } else {
     action.removeAttribute('aria-keyshortcuts');
   }
-  if (game.phase === 'in-play' && rampRide) {
+  if (game.phase === 'in-play' && turn.multiball === 'armed') {
+    status.textContent = 'MULTIBALL! Second ball incoming.';
+  } else if (game.phase === 'in-play' && turn.balls.some(actor => actor.ramp)) {
     status.textContent = 'Ramp: 100 per light.';
-  } else if (game.phase === 'in-play' && blackHoleState.remaining > 0) {
+  } else if (game.phase === 'in-play' && turn.balls.some(actor => actor.hole.remaining > 0)) {
     status.textContent = 'Black hole! Waiting to eject.';
   } else {
     status.textContent = message;
@@ -195,11 +149,12 @@ function draw() {
   ctx.stroke();
 
   drawDrainGuides(ctx, guides);
-  drawRamp(ctx, rampLights);
-  drawPads(ctx, docking?.pad);
-  drawBlackHole(ctx, blackHole, blackHoleState.remaining);
+  const activeRides = turn.balls.flatMap(actor => actor.ramp ? [actor.ramp.lit] : []);
+  drawRamp(ctx, activeRides.length ? Math.max(...activeRides) : turn.rampLights);
+  drawPads(ctx, turn.balls.map(actor => actor.dock?.pad));
+  drawBlackHole(ctx, blackHole, Math.max(0, ...turn.balls.map(actor => actor.hole.remaining)));
   for (const [index, planet] of planets.entries()) {
-    drawPlanet(ctx, planet, planetContacts[index].hitTime / hitFeedbackSeconds, reducedMotion.matches);
+    drawPlanet(ctx, planet, turn.planetFlashes[index] / hitFeedbackSeconds, reducedMotion.matches);
   }
 
   for (const flipper of Object.values(flippers)) {
@@ -214,7 +169,7 @@ function draw() {
   }
 
   if (game.phase === 'ready' || game.phase === 'in-play' || game.phase === 'paused') {
-    drawBall(ctx, ball);
+    for (const { ball } of turn.balls) drawBall(ctx, ball);
   }
 }
 
@@ -265,15 +220,8 @@ function startFromFlipper() {
   if (game.phase === 'game-over') game = createGame();
   if (!launchBall(game)) return;
 
-  Object.assign(ball, orbitalLaunch);
-  for (const contact of planetContacts) {
-    contact.active = false;
-    contact.hitTime = 0;
-  }
-  docking = null;
-  rampRide = null;
-  rampLights = 0;
-  blackHoleState = createBlackHoleState();
+  turn = createOrbitalTurn();
+  canvas.classList.remove('multiball-alert');
   resetClock();
   updateHud();
 }
