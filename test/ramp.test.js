@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { blackHole } from '../src/black-hole.js';
 import { enterRamp, advanceRamp, ramp } from '../src/ramp.js';
 import { orbitalLaunch, planets } from '../src/orbital-table.js';
 import { advanceFlipper, makeFlipper, resolveFlipper } from '../src/flippers.js';
@@ -62,4 +63,13 @@ test('a timed right-flipper stroke reaches the real ramp entrance', () => {
     if (enterRamp(ball, previous)) { entered = tick + 1; break; }
   }
   assert.equal(entered, 420);
+});
+
+
+test('the drawn chute clears the planets and black hole', () => {
+  for (const obstacle of [...planets, blackHole]) {
+    const clearance = obstacle.radius + ramp.trackWidth / 2 + 2;
+    assert(ramp.path.every(p => Math.hypot(p.x - obstacle.x, p.y - obstacle.y) > clearance));
+  }
+  assert(ramp.path.some(p => p.x < planets[0].x && Math.abs(p.y - planets[0].y) < 5));
 });

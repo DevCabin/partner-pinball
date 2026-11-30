@@ -1,12 +1,13 @@
 const knots = [
   [242, 350], [259, 311], [270, 254], [271, 185], [263, 143],
   [245, 117], [220, 103], [185, 95], [149, 96], [113, 106],
-  [89, 127], [76, 153], [73, 190], [81, 231], [103, 272],
+  [89, 127], [76, 153], [64, 182], [54, 210], [54, 234], [60, 254], [76, 275],
 ];
 const samplesPerCurve = 7;
 const pointsPerLight = 100;
 const rideSpeed = 330;
 const entranceWidth = 58;
+const trackWidth = 20;
 
 function interpolate(a, b, c, d, t) {
   return 0.5 * ((2 * b) + (c - a) * t
@@ -36,6 +37,7 @@ export const ramp = {
   path,
   entry: path[0],
   entranceWidth,
+  trackWidth,
   lights: [5, 6, 7, 8, 9].map(i => path[i * samplesPerCurve]),
   exit: path.at(-1),
   pointsPerLight,
@@ -87,7 +89,7 @@ export function drawRamp(ctx, lit) {
   ctx.moveTo(ramp.entry.x, ramp.entry.y);
   for (let i = 1; i < path.length; i++) ctx.lineTo(path[i].x, path[i].y);
   ctx.strokeStyle = '#697eac';
-  ctx.lineWidth = 20;
+  ctx.lineWidth = trackWidth;
   ctx.stroke();
   ctx.strokeStyle = '#223455';
   ctx.lineWidth = 15;
