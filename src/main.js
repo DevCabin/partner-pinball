@@ -6,6 +6,7 @@ import { addPoints, createGame, launchBall, loseBall, pauseGame, resumeGame } fr
 import { bindFlipperInput } from './input.js';
 import { drawBall, drawBlackHole, drawPads, drawPlanet, drawStars, orbitalLaunch, pads, planets } from './orbital-table.js';
 import { resolveBumper, stepBall } from './physics.js';
+import { advanceRamp, drawRamp, enterRamp, ramp } from './ramp.js';
 
 const canvas = document.querySelector('#table');
 const ctx = canvas.getContext('2d');
@@ -39,6 +40,8 @@ const planetContacts = planets.map(() => ({ active: false, hitTime: 0 }));
 const hitFeedbackSeconds = 0.28;
 const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 let docking = null;
+let rampRide = null;
+let rampLights = 0;
 let blackHoleState = createBlackHoleState();
 let game = createGame();
 
@@ -75,6 +78,17 @@ function update(dt) {
   }
   if (game.phase !== 'in-play') return;
 
+  if (rampRide) {
+    const result = advanceRamp(ball, rampRide, dt);
+    rampLights = rampRide.lit;
+    if (result.points) changeScore(result.points);
+    if (result.done) {
+      rampRide = null;
+      status.textContent = `Ramp complete: +${ramp.lights.length * ramp.pointsPerLight}.`;
+    }
+    return;
+  }
+
   if (blackHoleState.remaining > 0) {
     if (advanceBlackHole(ball, blackHoleState, dt)) {
       status.textContent = 'Ejected. Back in play.';
@@ -97,6 +111,13 @@ function update(dt) {
     }
   }
   for (const flipper of Object.values(flippers)) resolveFlipper(ball, flipper);
+
+  rampRide = enterRamp(ball, previous);
+  if (rampRide) {
+    rampLights = 0;
+    status.textContent = 'On the ramp. Five lights, 100 points each.';
+    return;
+  }
 
   if (enterBlackHole(ball, blackHoleState, dt)) {
     changeScore(-blackHole.penalty);
@@ -135,9 +156,13 @@ function updateHud() {
   } else {
     action.removeAttribute('aria-keyshortcuts');
   }
-  status.textContent = game.phase === 'in-play' && blackHoleState.remaining > 0
-    ? 'Black hole! Waiting to eject.'
-    : message;
+  if (game.phase === 'in-play' && rampRide) {
+    status.textContent = 'On the ramp. Five lights, 100 points each.';
+  } else if (game.phase === 'in-play' && blackHoleState.remaining > 0) {
+    status.textContent = 'Black hole! Waiting to eject.';
+  } else {
+    status.textContent = message;
+  }
 }
 
 function draw() {
@@ -165,6 +190,7 @@ function draw() {
   ctx.lineTo(drain.right, bottomEdge);
   ctx.stroke();
 
+  drawRamp(ctx, rampLights);
   drawPads(ctx, docking?.pad);
   drawBlackHole(ctx, blackHole, blackHoleState.remaining);
   for (const [index, planet] of planets.entries()) {
@@ -244,6 +270,8 @@ action.addEventListener('click', () => {
     contact.hitTime = 0;
   }
   docking = null;
+  rampRide = null;
+  rampLights = 0;
   blackHoleState = createBlackHoleState();
   resetClock();
   updateHud();

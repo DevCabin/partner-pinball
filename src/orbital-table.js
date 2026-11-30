@@ -1,9 +1,9 @@
 export const orbitalLaunch = { x: 150, y: 130, vx: 142, vy: 0, radius: 9 };
 
 export const planets = [
-  { x: 84, y: 215, radius: 12, restitution: 0.95, points: 100, color: '#91b7ff', shade: '#3559a6' },
-  { x: 150, y: 172, radius: 11, restitution: 0.95, points: 100, color: '#ba9cff', shade: '#674095', ring: true },
-  { x: 220, y: 235, radius: 13, restitution: 0.95, points: 100, color: '#ffc086', shade: '#a64648' },
+  { x: 84, y: 215, radius: 12, restitution: 0.95, points: 50, color: '#91b7ff', shade: '#3559a6' },
+  { x: 150, y: 172, radius: 11, restitution: 0.95, points: 50, color: '#ba9cff', shade: '#674095', ring: true },
+  { x: 220, y: 235, radius: 13, restitution: 0.95, points: 50, color: '#ffc086', shade: '#a64648' },
 ];
 
 export const pads = [
