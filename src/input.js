@@ -1,0 +1,65 @@
+export function bindFlipperInput(buttons) {
+  const sides = Object.keys(buttons);
+  const pointers = { left: new Set(), right: new Set() };
+  const keys = new Map();
+
+  function held(side) {
+    return pointers[side].size > 0 || [...keys.values()].includes(side);
+  }
+
+  function syncButtons() {
+    for (const side of sides) buttons[side].dataset.held = String(held(side));
+  }
+
+  for (const side of sides) {
+    const button = buttons[side];
+    button.addEventListener('pointerdown', event => {
+      if (event.button !== 0) return;
+      pointers[side].add(event.pointerId);
+      button.setPointerCapture(event.pointerId);
+      syncButtons();
+    });
+    for (const name of ['pointerup', 'pointercancel', 'lostpointercapture']) {
+      button.addEventListener(name, event => {
+        pointers[side].delete(event.pointerId);
+        syncButtons();
+      });
+    }
+  }
+
+  window.addEventListener('keydown', event => {
+    if (event.altKey || event.ctrlKey || event.metaKey) return;
+    let side = event.code === 'ArrowLeft' ? 'left' : event.code === 'ArrowRight' ? 'right' : null;
+    if (event.code === 'Space' || event.code === 'Enter') {
+      side = sides.find(candidate => buttons[candidate] === event.target);
+    }
+    if (!side) return;
+    event.preventDefault();
+    keys.set(event.code, side);
+    syncButtons();
+  });
+
+  window.addEventListener('keyup', event => {
+    if (!keys.delete(event.code)) return;
+    event.preventDefault();
+    syncButtons();
+  });
+
+  function clear() {
+    keys.clear();
+    for (const side of sides) {
+      for (const id of pointers[side]) {
+        if (buttons[side].hasPointerCapture(id)) buttons[side].releasePointerCapture(id);
+      }
+      pointers[side].clear();
+    }
+    syncButtons();
+  }
+
+  window.addEventListener('blur', clear);
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) clear();
+  });
+  syncButtons();
+  return { held };
+}

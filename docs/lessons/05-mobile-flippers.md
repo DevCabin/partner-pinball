@@ -1,0 +1,21 @@
+# Lesson 5: Mobile flippers
+
+**Outcome:** On the deployed page, hold the left and right buttons independently or together. On a keyboard, use Left and Right arrows. You can also focus a flipper button and hold Space or Enter. Hit **Replay** to reset the demo. On its first trip back down, the ball heads for the left flipper; tap as it approaches, around two seconds into the demo. A well-timed swing sends it higher than a passive bounce.
+
+**Starting point:** [Lesson 4's circular bumper](https://github.com/DevCabin/partner-pinball/commit/df02a1ede7d08758cf4d03e87738deb4ea171b99). No drain, ball count, or full game state yet.
+
+## Follow the input through the game
+
+1. **`input.js` tracks held controls.** It keeps pointer IDs per button so two thumbs can act independently, and tracks keyboard input separately. Pointer capture keeps release events attached to the original button if a finger slides off. Release, cancellation, lost capture, and switching away clear the relevant held state. Only the flipper buttons suppress touch gestures.
+2. **`advanceFlipper` animates a pivot.** Each fixed simulation step moves `travel` toward 1 while held and back toward 0 on release. This number becomes an angle. The same tip calculation drives the drawing and collision geometry.
+3. **`resolveFlipper` finds the closest point on a thick segment.** Project the ball center onto the segment and clamp between pivot and tip. If the closest point is less than the two radii away, push the ball out to contact, like Lesson 4.
+4. **A moving flipper gives a stronger kick.** This time we check the ball's speed relative to the surface, not relative to a fixed wall. The tip moves farther per degree of rotation than the pivot. A stationary raised paddle can bounce the ball, but the strongest hit happens during the swing.
+
+This is a simplified rotating capsule, not a full rigid-body solver. We cap the ball speed after a flipper hit and resolve at 120 Hz. The existing walls and bumper still handle their own collisions.
+
+## Phone check
+
+- [ ] In portrait, both controls are reachable without scrolling on a typical phone. Test at a short height and increase text size; scrolling must still work outside the controls.
+- [ ] Press both at once. Lift one finger; only that flipper should release. Slide a finger off a button and release; it must not stay stuck.
+- [ ] Tap **Replay** and time a left swing just before the first descending ball reaches the flipper. Compare the rebound with holding it up early.
+- [ ] Try the same check on a physical iPhone and Android phone when available. Emulation isn't a substitute for those runs.

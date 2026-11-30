@@ -57,6 +57,8 @@ body {
 #table {
   display: block;
   inline-size: 100%;
+  inline-size: min(100%, max(10rem, calc((100svh - 17rem) * 0.6)));
+  justify-self: center;
   aspect-ratio: 3 / 5;
   border: 1px solid #587188;
   border-radius: 0.6rem;
@@ -69,7 +71,8 @@ body {
   gap: 0.75rem;
 }
 
-.controls button {
+.controls button,
+#replay {
   min-block-size: 3rem;
   padding: 0.45rem;
   border: 1px solid #587188;
@@ -79,6 +82,23 @@ body {
   font: inherit;
 }
 
-.controls button:disabled {
-  color: #b4c5d4;
+.controls button {
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.controls button[data-held='true'] {
+  background: #7de1cb;
+  color: #0d1521;
+}
+
+#replay {
+  min-block-size: 2.75rem;
+  padding-inline: 0.75rem;
+}
+
+button:focus-visible {
+  outline: 2px solid #f6a85e;
+  outline-offset: 2px;
 }

@@ -8,19 +8,22 @@
   <body>
     <main class="machine">
       <header>
-        <p class="eyebrow">Lesson 4</p>
+        <p class="eyebrow">Lesson 5</p>
         <h1>Partner Pinball</h1>
-        <p id="game-status">Watch the ball hit the orange bumper. Refresh to replay. Play controls aren’t active yet.</p>
+        <p id="game-status">Hold the buttons or arrow keys to swing the flippers.</p>
       </header>
 
-      <div class="scoreboard">Score <output id="score">0</output></div>
+      <div class="scoreboard">
+        <span>Score <output id="score">0</output></span>
+        <button id="replay" type="button">Replay</button>
+      </div>
       <canvas id="table" aria-label="Pinball playfield" aria-describedby="game-status">
         This browser does not support Canvas.
       </canvas>
 
       <div class="controls" role="group" aria-label="Flipper controls">
-        <button id="left-flipper" type="button" disabled>Left flipper</button>
-        <button id="right-flipper" type="button" disabled>Right flipper</button>
+        <button id="left-flipper" type="button" aria-keyshortcuts="ArrowLeft">Left flipper</button>
+        <button id="right-flipper" type="button" aria-keyshortcuts="ArrowRight">Right flipper</button>
       </div>
     </main>
     <script type="module" src="/src/main.js"></script>
