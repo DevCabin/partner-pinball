@@ -1,13 +1,23 @@
 import './style.css';
+import { stepBall } from './physics.js';
 
 const canvas = document.querySelector('#table');
 const ctx = canvas.getContext('2d');
 
 const table = { width: 300, height: 500 };
-const ball = { x: 150, y: 350, radius: 12 };
-const speed = 90; // Table units per second.
-const demoStartX = 36;
-const demoEndX = table.width - 36;
+const wall = { inset: 12, lineWidth: 4 };
+const innerEdge = wall.inset + wall.lineWidth / 2;
+const physics = {
+  bounds: {
+    left: innerEdge,
+    right: table.width - innerEdge,
+    top: innerEdge,
+    bottom: table.height - innerEdge,
+  },
+  gravity: 560, // Table units per second squared.
+  restitution: 0.78,
+};
+const ball = { x: 150, y: 130, vx: 145, vy: 0, radius: 12 };
 const step = 1 / 120; // Seconds per simulation update.
 const maxFrameTime = 0.1; // Don't catch up more than 100 ms at once.
 
@@ -31,12 +41,7 @@ function resize(cssWidth, cssHeight) {
 }
 
 function update(dt) {
-  ball.x += speed * dt;
-
-  // Loop the demo at the edge. Actual wall collisions come in Lesson 3.
-  if (ball.x >= demoEndX) {
-    ball.x = demoStartX + (ball.x - demoEndX);
-  }
+  stepBall(ball, dt, physics);
 }
 
 function draw() {
@@ -49,8 +54,9 @@ function draw() {
   ctx.setTransform(scale, 0, 0, scale, offsetX, offsetY);
 
   ctx.strokeStyle = '#7de1cb';
-  ctx.lineWidth = 4;
-  ctx.strokeRect(12, 12, table.width - 24, table.height - 24);
+  ctx.lineWidth = wall.lineWidth;
+  const inset = wall.inset;
+  ctx.strokeRect(inset, inset, table.width - 2 * inset, table.height - 2 * inset);
 
   ctx.beginPath();
   ctx.arc(ball.x, ball.y, ball.radius, 0, Math.PI * 2);

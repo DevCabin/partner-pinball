@@ -1,6 +1,6 @@
 # Partner Pinball
 
-A mobile-first pinball game built lesson by lesson with vanilla JavaScript, Canvas 2D, and Vite. In Lesson 2, the ball moves at a steady speed across the table. Flippers are intentionally disabled.
+A mobile-first pinball game built lesson by lesson with vanilla JavaScript, Canvas 2D, and Vite. In Lesson 3, the ball falls and bounces inside a closed table. Refresh to replay. Flippers are intentionally disabled.
 
 ## Run locally
 
@@ -23,9 +23,11 @@ On a trusted shared Wi-Fi network, run `npm run dev -- --host 0.0.0.0` and open 
 
 1. In Vercel, create a project and import `DevCabin/partner-pinball` from GitHub. Use the repository root, with `main` as the production branch.
 2. Keep the Vite preset. The checked-in `vercel.json` runs `npm ci`, builds with `npm run build`, and serves `dist`. Vercel uses the supported Node 24.x runtime; the local setup pins the patch version for reproducibility.
-3. Deploy and open the resulting HTTPS URL. This checkpoint needs no environment variables or database. Confirm that the Lesson 2 header, score of zero, moving ball, and disabled controls appear at a phone width.
+3. Deploy and open the resulting HTTPS URL. This checkpoint needs no environment variables or database. Confirm that the Lesson 3 header, score of zero, bouncing ball, and disabled controls appear at a phone width.
 
 After GitHub is connected to the project, use Vercel previews to check lesson branches before merging. Later, the same project can serve Vercel Functions under `/api` and store room state in a managed database. Keep future database credentials server-side and separate between Preview and Production. See [Vite on Vercel](https://vercel.com/docs/frameworks/frontend/vite).
+
+Run `npm test` to check the physics without a browser.
 
 ## Where to start reading
 
@@ -33,7 +35,8 @@ After GitHub is connected to the project, use Vercel previews to check lesson br
 | --- | --- |
 | `index.html` | Declares the heading, score, Canvas, and future controls. Its module script loads `main.js`. |
 | `src/main.js` | The JavaScript entry point. It runs the simulation clock and draws the table and ball. |
+| `src/physics.js` | Advances the ball by one fixed step and handles wall impacts. |
 | `src/style.css` | Sizes the portrait layout and the Canvas element on the page. It doesn't draw pixels into the Canvas. |
 | `package.json` and `package-lock.json` | Declare the Vite commands and pin the dependency tree for `npm ci`. |
 
-See the [build and course plan](docs/build-plan.md). The [Lesson 2 notes](docs/lessons/02-animation-and-time.md) explain the animation loop. Gravity and collisions are next.
+See the [build and course plan](docs/build-plan.md). The [Lesson 2 notes](docs/lessons/02-animation-and-time.md) cover the clock, and the [Lesson 3 notes](docs/lessons/03-gravity-and-walls.md) explain gravity and wall bounces.
