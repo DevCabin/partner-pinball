@@ -1,8 +1,9 @@
 import './style.css';
-import { stepBall } from './physics.js';
+import { resolveBumper, stepBall } from './physics.js';
 
 const canvas = document.querySelector('#table');
 const ctx = canvas.getContext('2d');
+const scoreOutput = document.querySelector('#score');
 
 const table = { width: 300, height: 500 };
 const wall = { inset: 12, lineWidth: 4 };
@@ -18,6 +19,10 @@ const physics = {
   restitution: 0.78,
 };
 const ball = { x: 150, y: 130, vx: 145, vy: 0, radius: 12 };
+const bumper = { x: 220, y: 235, radius: 22, restitution: 0.95, points: 100 };
+const bumperContact = { active: false };
+let score = 0;
+
 const step = 1 / 120; // Seconds per simulation update.
 const maxFrameTime = 0.1; // Don't catch up more than 100 ms at once.
 
@@ -42,6 +47,10 @@ function resize(cssWidth, cssHeight) {
 
 function update(dt) {
   stepBall(ball, dt, physics);
+  if (resolveBumper(ball, bumper, bumperContact) === 'bumper-hit') {
+    score += bumper.points;
+    scoreOutput.value = String(score);
+  }
 }
 
 function draw() {
@@ -57,6 +66,11 @@ function draw() {
   ctx.lineWidth = wall.lineWidth;
   const inset = wall.inset;
   ctx.strokeRect(inset, inset, table.width - 2 * inset, table.height - 2 * inset);
+
+  ctx.beginPath();
+  ctx.arc(bumper.x, bumper.y, bumper.radius, 0, Math.PI * 2);
+  ctx.fillStyle = '#f6a85e';
+  ctx.fill();
 
   ctx.beginPath();
   ctx.arc(ball.x, ball.y, ball.radius, 0, Math.PI * 2);

@@ -29,3 +29,37 @@ export function stepBall(ball, dt, { bounds, gravity, restitution }) {
     }
   }
 }
+
+// Resolve one circular bumper contact. A hit is an event, not an overlap.
+export function resolveBumper(ball, bumper, contact) {
+  const dx = ball.x - bumper.x;
+  const dy = ball.y - bumper.y;
+  const distance = Math.hypot(dx, dy);
+  const reach = ball.radius + bumper.radius;
+
+  if (distance > reach) {
+    // Require a small separation gap before counting a new hit.
+    if (distance > reach + 0.5) contact.active = false;
+    return null;
+  }
+
+  const isNewContact = !contact.active;
+  contact.active = true;
+
+  // At coincident centers there is no radial direction. Choose one that
+  // opposes the motion, or up if the ball has no velocity.
+  const speed = Math.hypot(ball.vx, ball.vy);
+  const nx = distance ? dx / distance : speed ? -ball.vx / speed : 0;
+  const ny = distance ? dy / distance : speed ? -ball.vy / speed : -1;
+
+  ball.x = bumper.x + nx * reach;
+  ball.y = bumper.y + ny * reach;
+
+  const normalSpeed = ball.vx * nx + ball.vy * ny;
+  if (normalSpeed >= 0) return null;
+
+  const change = (1 + bumper.restitution) * normalSpeed;
+  ball.vx -= change * nx;
+  ball.vy -= change * ny;
+  return isNewContact ? 'bumper-hit' : null;
+}
