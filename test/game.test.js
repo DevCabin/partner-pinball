@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { addPoints, createGame, launchBall, loseBall } from '../src/game.js';
+import { addPoints, createGame, launchBall, loseBall, pauseGame, resumeGame } from '../src/game.js';
 import { stepBall } from '../src/physics.js';
 
 test('three drains end the game; launches and drains cannot be counted twice', () => {
@@ -57,4 +57,23 @@ test('a ball whose center passed through the floor is not pulled back up', () =>
   stepBall(ball, 1 / 120, settings);
   assert.equal(ball.y, 490);
   assert.equal(ball.vy, 240);
+});
+
+test('pause and resume preserve score and balls and reject events while paused', () => {
+  const game = createGame();
+  assert.equal(pauseGame(game), false);
+  assert.equal(resumeGame(game), false);
+  launchBall(game);
+  addPoints(game, 100);
+  assert.equal(pauseGame(game), true);
+  assert.equal(pauseGame(game), false);
+  assert.equal(launchBall(game), false);
+  assert.equal(loseBall(game), false);
+  addPoints(game, 100);
+  assert.deepEqual(game, { phase: 'paused', ballsLeft: 3, score: 100 });
+  assert.equal(resumeGame(game), true);
+  assert.equal(resumeGame(game), false);
+  assert.deepEqual(game, { phase: 'in-play', ballsLeft: 3, score: 100 });
+  assert.equal(loseBall(game), true);
+  assert.equal(pauseGame(game), false);
 });

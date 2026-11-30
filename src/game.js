@@ -18,3 +18,15 @@ export function loseBall(game) {
 export function addPoints(game, points) {
   if (game.phase === 'in-play') game.score += points;
 }
+
+export function pauseGame(game) {
+  if (game.phase !== 'in-play') return false;
+  game.phase = 'paused';
+  return true;
+}
+
+export function resumeGame(game) {
+  if (game.phase !== 'paused') return false;
+  game.phase = 'in-play';
+  return true;
+}

@@ -1,6 +1,6 @@
 import './style.css';
 import { advanceFlipper, flipperTip, makeFlipper, resolveFlipper } from './flippers.js';
-import { addPoints, createGame, launchBall, loseBall } from './game.js';
+import { addPoints, createGame, launchBall, loseBall, pauseGame, resumeGame } from './game.js';
 import { bindFlipperInput } from './input.js';
 import { resolveBumper, stepBall } from './physics.js';
 
@@ -43,6 +43,7 @@ const maxFrameTime = 0.1; // Don't catch up more than 100 ms at once.
 let view = null;
 let lastTime = null;
 let accumulator = 0;
+let needsRedraw = true;
 
 function resize(cssWidth, cssHeight) {
   if (cssWidth === 0 || cssHeight === 0) return;
@@ -57,6 +58,7 @@ function resize(cssWidth, cssHeight) {
     offsetX: (canvas.width - table.width * scale) / 2,
     offsetY: (canvas.height - table.height * scale) / 2,
   };
+  needsRedraw = true;
 }
 
 function update(dt) {
@@ -78,7 +80,8 @@ function update(dt) {
 function updateHud() {
   const labels = {
     ready: ['Launch ball', 'Tap Launch ball to play.'],
-    'in-play': ['In play', 'Hold the buttons or arrow keys to swing the flippers.'],
+    'in-play': ['Pause', 'Hold the buttons or arrow keys to swing the flippers.'],
+    paused: ['Resume', 'Paused. Resume when you’re ready.'],
     'ball-lost': ['Launch next ball', 'Ball lost. Your score carries over.'],
     'game-over': ['New game', 'Game over. Start a new round?'],
   };
@@ -86,7 +89,11 @@ function updateHud() {
   ballsOutput.value = String(game.ballsLeft);
   scoreOutput.value = String(game.score);
   action.textContent = label;
-  action.disabled = game.phase === 'in-play';
+  if (game.phase === 'in-play' || game.phase === 'paused') {
+    action.setAttribute('aria-keyshortcuts', 'P');
+  } else {
+    action.removeAttribute('aria-keyshortcuts');
+  }
   status.textContent = message;
 }
 
@@ -130,7 +137,7 @@ function draw() {
     ctx.stroke();
   }
 
-  if (game.phase === 'ready' || game.phase === 'in-play') {
+  if (game.phase === 'ready' || game.phase === 'in-play' || game.phase === 'paused') {
     ctx.beginPath();
     ctx.arc(ball.x, ball.y, ball.radius, 0, Math.PI * 2);
     ctx.fillStyle = '#f4f8fc';
@@ -139,7 +146,8 @@ function draw() {
 }
 
 function frame(now) {
-  if (lastTime !== null) {
+  const running = game.phase !== 'paused';
+  if (running && lastTime !== null) {
     const elapsed = (now - lastTime) / 1000;
     accumulator += Math.min(elapsed, maxFrameTime);
 
@@ -149,8 +157,11 @@ function frame(now) {
     }
   }
 
-  lastTime = now;
-  draw();
+  lastTime = running ? now : null;
+  if (running || needsRedraw) {
+    draw();
+    needsRedraw = false;
+  }
   requestAnimationFrame(frame);
 }
 
@@ -160,7 +171,25 @@ const observer = new ResizeObserver(([entry]) => {
 });
 observer.observe(canvas);
 
+function resetClock() {
+  lastTime = null;
+  accumulator = 0;
+}
+
+function setPaused(paused) {
+  const changed = paused ? pauseGame(game) : resumeGame(game);
+  if (!changed) return;
+  input.clear();
+  resetClock();
+  updateHud();
+}
+
 action.addEventListener('click', () => {
+  if (game.phase === 'in-play' || game.phase === 'paused') {
+    setPaused(game.phase === 'in-play');
+    return;
+  }
+
   if (game.phase === 'game-over') {
     game = createGame();
   } else if (!launchBall(game)) {
@@ -169,17 +198,30 @@ action.addEventListener('click', () => {
 
   Object.assign(ball, launch);
   bumperContact.active = false;
-  lastTime = null;
-  accumulator = 0;
+  resetClock();
   updateHud();
 });
 
 updateHud();
 
+action.addEventListener('keydown', event => {
+  if (event.repeat && (event.code === 'Enter' || event.code === 'Space')) {
+    event.preventDefault();
+  }
+});
+
+window.addEventListener('keydown', event => {
+  if (event.code !== 'KeyP' || event.repeat || event.altKey || event.ctrlKey || event.metaKey) return;
+  if (game.phase === 'in-play' || game.phase === 'paused') {
+    event.preventDefault();
+    setPaused(game.phase === 'in-play');
+  }
+});
+
 document.addEventListener('visibilitychange', () => {
-  // Resume from here instead of simulating the time spent away.
-  lastTime = null;
-  accumulator = 0;
+  // Leaving the tab pauses an active ball. Returning never auto-resumes.
+  if (document.hidden) setPaused(true);
+  resetClock();
 });
 
 requestAnimationFrame(frame);

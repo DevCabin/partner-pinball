@@ -104,10 +104,6 @@ body {
   min-inline-size: 8rem;
 }
 
-#game-action:disabled {
-  opacity: 0.65;
-}
-
 button:focus-visible {
   outline: 2px solid #f6a85e;
   outline-offset: 2px;

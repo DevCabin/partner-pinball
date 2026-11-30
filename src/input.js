@@ -61,5 +61,5 @@ export function bindFlipperInput(buttons) {
     if (document.hidden) clear();
   });
   syncButtons();
-  return { held };
+  return { held, clear };
 }
