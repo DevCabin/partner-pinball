@@ -18,7 +18,7 @@ body {
   gap: 0.55rem;
   max-inline-size: 27rem;
   margin-inline: auto;
-  padding: 0.65rem;
+  padding: 0 0.65rem 0.65rem;
 }
 
 .sr-only {
@@ -69,7 +69,7 @@ body {
   justify-self: center;
   aspect-ratio: 3 / 5;
   border: 1px solid #587188;
-  border-radius: 0.6rem;
+  border-radius: 0 0 0.6rem 0.6rem;
   background: radial-gradient(ellipse at 52% 38%, #1b2651, #10182f 72%);
 }
 
