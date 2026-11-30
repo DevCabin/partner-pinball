@@ -1,9 +1,10 @@
 import './style.css';
+import { advanceBlackHole, blackHole, createBlackHoleState, enterBlackHole } from './black-hole.js';
 import { advanceDock, enterDock } from './docking.js';
 import { advanceFlipper, flipperTip, makeFlipper, resolveFlipper } from './flippers.js';
 import { addPoints, createGame, launchBall, loseBall, pauseGame, resumeGame } from './game.js';
 import { bindFlipperInput } from './input.js';
-import { drawBall, drawPads, drawPlanet, drawStars, pads, planets } from './orbital-table.js';
+import { drawBall, drawBlackHole, drawPads, drawPlanet, drawStars, orbitalLaunch, pads, planets } from './orbital-table.js';
 import { resolveBumper, stepBall } from './physics.js';
 
 const canvas = document.querySelector('#table');
@@ -32,13 +33,13 @@ const physics = {
   gravity: 560, // Table units per second squared.
   restitution: 0.78,
 };
-const launch = { x: 150, y: 130, vx: 155, vy: 0, radius: 12 };
-const ball = { ...launch };
+const ball = { ...orbitalLaunch };
 const flippers = { left: makeFlipper(68, 1), right: makeFlipper(232, -1) };
 const planetContacts = planets.map(() => ({ active: false, hitTime: 0 }));
 const hitFeedbackSeconds = 0.28;
 const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 let docking = null;
+let blackHoleState = createBlackHoleState();
 let game = createGame();
 
 const step = 1 / 120; // Seconds per simulation update.
@@ -74,6 +75,13 @@ function update(dt) {
   }
   if (game.phase !== 'in-play') return;
 
+  if (blackHoleState.remaining > 0) {
+    if (advanceBlackHole(ball, blackHoleState, dt)) {
+      status.textContent = 'Ejected. Back in play.';
+    }
+    return;
+  }
+
   if (docking) {
     if (advanceDock(ball, docking, dt)) docking = null;
     return;
@@ -89,6 +97,11 @@ function update(dt) {
     }
   }
   for (const flipper of Object.values(flippers)) resolveFlipper(ball, flipper);
+
+  if (enterBlackHole(ball, blackHoleState, dt)) {
+    status.textContent = 'Black hole! Ejecting in 3 seconds.';
+    return;
+  }
 
   docking = enterDock(ball, previous, pads);
   if (docking) {
@@ -121,7 +134,9 @@ function updateHud() {
   } else {
     action.removeAttribute('aria-keyshortcuts');
   }
-  status.textContent = message;
+  status.textContent = game.phase === 'in-play' && blackHoleState.remaining > 0
+    ? 'Black hole! Waiting to eject.'
+    : message;
 }
 
 function draw() {
@@ -150,6 +165,7 @@ function draw() {
   ctx.stroke();
 
   drawPads(ctx, docking?.pad);
+  drawBlackHole(ctx, blackHole, blackHoleState.remaining);
   for (const [index, planet] of planets.entries()) {
     drawPlanet(ctx, planet, planetContacts[index].hitTime / hitFeedbackSeconds, reducedMotion.matches);
   }
@@ -221,12 +237,13 @@ action.addEventListener('click', () => {
     return;
   }
 
-  Object.assign(ball, launch);
+  Object.assign(ball, orbitalLaunch);
   for (const contact of planetContacts) {
     contact.active = false;
     contact.hitTime = 0;
   }
   docking = null;
+  blackHoleState = createBlackHoleState();
   resetClock();
   updateHud();
 });

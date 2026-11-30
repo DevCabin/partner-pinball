@@ -1,13 +1,15 @@
+export const orbitalLaunch = { x: 150, y: 130, vx: 142, vy: 0, radius: 9 };
+
 export const planets = [
-  { x: 84, y: 215, radius: 16, restitution: 0.95, points: 100, color: '#91b7ff', shade: '#3559a6' },
-  { x: 150, y: 172, radius: 14, restitution: 0.95, points: 100, color: '#ba9cff', shade: '#674095', ring: true },
-  { x: 220, y: 235, radius: 17, restitution: 0.95, points: 100, color: '#ffc086', shade: '#a64648' },
+  { x: 84, y: 215, radius: 12, restitution: 0.95, points: 100, color: '#91b7ff', shade: '#3559a6' },
+  { x: 150, y: 172, radius: 11, restitution: 0.95, points: 100, color: '#ba9cff', shade: '#674095', ring: true },
+  { x: 220, y: 235, radius: 13, restitution: 0.95, points: 100, color: '#ffc086', shade: '#a64648' },
 ];
 
 export const pads = [
-  { name: 'Luna', x: 65, y: 61, entryY: 85, width: 77, points: 250 },
-  { name: 'Deep Space', x: 150, y: 61, entryY: 85, width: 77, points: 750 },
-  { name: 'Titan', x: 235, y: 61, entryY: 85, width: 77, points: 500 },
+  { name: 'Luna', x: 65, y: 51, entryY: 71, width: 62, points: 250, releaseVX: 75 },
+  { name: 'Deep Space', x: 150, y: 51, entryY: 71, width: 62, points: 750, releaseVX: 75 },
+  { name: 'Titan', x: 235, y: 51, entryY: 71, width: 62, points: 500, releaseVX: -75 },
 ];
 
 const stars = [
@@ -106,4 +108,30 @@ export function drawBall(ctx, ball) {
   ctx.arc(ball.x, ball.y, ball.radius, 0, Math.PI * 2);
   ctx.fillStyle = '#f7fbff';
   ctx.fill();
+}
+
+export function drawBlackHole(ctx, hole, remaining) {
+  const { x, y, radius } = hole;
+  ctx.save();
+  ctx.lineWidth = 2.5;
+  ctx.strokeStyle = '#ae8cf7';
+  ctx.beginPath();
+  ctx.ellipse(x, y, radius * 1.16, radius * 0.65, -0.56, 0, Math.PI * 2);
+  ctx.stroke();
+
+  ctx.fillStyle = '#050714';
+  ctx.strokeStyle = remaining > 0 ? '#fff0a5' : '#8067b8';
+  ctx.beginPath();
+  ctx.arc(x, y, radius, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.stroke();
+
+  if (remaining > 0) {
+    ctx.fillStyle = '#fff0a5';
+    ctx.font = '700 18px system-ui, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(String(Math.ceil(remaining)), x, y - radius - 11);
+  }
+  ctx.restore();
 }

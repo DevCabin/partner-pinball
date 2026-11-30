@@ -25,7 +25,8 @@ export function advanceDock(ball, dock, dt) {
   ball.y = dock.fromY + (dock.pad.y - dock.fromY) * glide;
 
   if (progress < 1) return false;
-  ball.vx = 0;
+  // A slight sideways release keeps the ship from bouncing back into the same dock.
+  ball.vx = dock.pad.releaseVX;
   ball.vy = 132;
   return true;
 }

@@ -2,6 +2,8 @@
 
 The solo table now has a space theme. All three planets are 100-point bumpers. The smaller purple planet sits behind the two outer ones, closer to the docks. Its rings are artwork, not a larger collision surface. The ship is represented by a plain bright ball.
 
+The ball, planets and dock mouths are scaled down together. Their collision dimensions match the art, while the point labels stay large enough to read on a phone.
+
 ## Landing pads
 
 | Left | Center | Right |
@@ -20,3 +22,9 @@ Use the flippers to send the ship up through a pad's dashed mouth. The whole wid
 **Try it:** Launch, watch which planets the ship hits, then aim for the very top with a timed flipper press. A lit dock outline and the bonus in the status line distinguish a docking from a routine 100-point bumper event.
 
 **Prediction:** If the purple planet gets larger rings but its body radius stays the same, do you hit it earlier? Compare that change with increasing a landing pad's width.
+
+## Black hole
+
+The black hole sits to the left between the blue planet and Luna. If the ball's center passes over the opening, it snaps to the middle and stays there for three seconds of simulation time. The visible countdown stops on pause. When it reaches zero, the ball starts just outside the rim with velocity aimed back across the table. A short re-entry lock keeps it from being sucked straight back in.
+
+Capture and ejection neither award points nor spend a ball. Compare this with a scored dock: both briefly take over the ball's motion and then return control to the regular physics, but their rules and rewards are different. The scoring docks now release at a slight angle to avoid an unattended bounce loop between the center dock and the ringed planet.
