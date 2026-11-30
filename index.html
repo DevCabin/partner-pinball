@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Partner Pinball</title>
+  </head>
+  <body>
+    <main class="machine">
+      <header>
+        <p class="eyebrow">Checkpoint 0</p>
+        <h1>Partner Pinball</h1>
+        <p id="game-status">Table setup only. Play controls aren’t active yet.</p>
+      </header>
+
+      <div class="scoreboard">Score <output id="score">0</output></div>
+      <canvas id="table" aria-label="Pinball playfield" aria-describedby="game-status">
+        This browser does not support Canvas.
+      </canvas>
+
+      <div class="controls" role="group" aria-label="Flipper controls">
+        <button id="left-flipper" type="button" disabled>Left flipper</button>
+        <button id="right-flipper" type="button" disabled>Right flipper</button>
+      </div>
+    </main>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
