@@ -25,6 +25,6 @@ Use the flippers to send the ship up through a pad's dashed mouth. The whole wid
 
 ## Black hole
 
-The black hole sits to the left between the blue planet and Luna. If the ball's center passes over the opening, it snaps to the middle and stays there for three seconds of simulation time. The visible countdown stops on pause. When it reaches zero, the ball starts just outside the rim with velocity aimed back across the table. A short re-entry lock keeps it from being sucked straight back in.
+The black hole sits to the left between the blue planet and Luna. If the ball's center passes over the opening, it snaps to the middle and stays there for two seconds of simulation time. The visible countdown stops on pause. When it reaches zero, the ball starts just outside the rim with velocity aimed back across the table. A short re-entry lock keeps it from being sucked straight back in.
 
-Capture and ejection neither award points nor spend a ball. Compare this with a scored dock: both briefly take over the ball's motion and then return control to the regular physics, but their rules and rewards are different. The scoring docks now release at a slight angle to avoid an unattended bounce loop between the center dock and the ringed planet.
+Capture subtracts 300 points once and can take the total below zero. The countdown and ejection do not change the score again, and no ball is spent. Compare this with a scored dock: both briefly take over the ball's motion and then return control to the regular physics, but their rules and rewards are different. The scoring docks now release at a slight angle to avoid an unattended bounce loop between the center dock and the ringed planet.

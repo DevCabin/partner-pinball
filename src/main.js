@@ -93,27 +93,28 @@ function update(dt) {
     const contact = planetContacts[index];
     if (resolveBumper(ball, planet, contact) === 'bumper-hit') {
       contact.hitTime = hitFeedbackSeconds;
-      award(planet.points);
+      changeScore(planet.points);
     }
   }
   for (const flipper of Object.values(flippers)) resolveFlipper(ball, flipper);
 
   if (enterBlackHole(ball, blackHoleState, dt)) {
-    status.textContent = 'Black hole! Ejecting in 3 seconds.';
+    changeScore(-blackHole.penalty);
+    status.textContent = `Black hole: −${blackHole.penalty}. Ejecting in ${blackHole.holdSeconds}s.`;
     return;
   }
 
   docking = enterDock(ball, previous, pads);
   if (docking) {
-    award(docking.pad.points);
+    changeScore(docking.pad.points);
     status.textContent = `Docked at ${docking.pad.name}: +${docking.pad.points}.`;
   }
 
   if (ball.y - ball.radius >= table.height && loseBall(game)) updateHud();
 }
 
-function award(points) {
-  addPoints(game, points);
+function changeScore(delta) {
+  addPoints(game, delta);
   scoreOutput.value = String(game.score);
 }
 

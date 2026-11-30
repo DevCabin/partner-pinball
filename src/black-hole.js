@@ -1,4 +1,4 @@
-export const blackHole = { x: 43, y: 151, radius: 18, holdSeconds: 3 };
+export const blackHole = { x: 43, y: 151, radius: 18, holdSeconds: 2, penalty: 300 };
 
 export function createBlackHoleState() {
   return { remaining: 0, cooldown: 0 };
