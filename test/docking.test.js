@@ -11,7 +11,10 @@ const crossing = (x, values = {}) => ({ x, y: 83, radius: 12, vx: 0, vy: -200, .
 test('each slot captures an upward crossing and has its own value', () => {
   assert.deepEqual(pads.map(pad => pad.points), [250, 750, 500]);
   assert.equal(planets.length, 3);
-  assert(planets.some(planet => planet.ring));
+  const ringed = planets.find(planet => planet.ring);
+  assert(ringed);
+  assert(planets.every(planet => planet.radius <= 17));
+  assert(planets.every(planet => planet === ringed || ringed.y < planet.y));
   for (const pad of pads) {
     const ball = crossing(pad.x);
     const dock = enterDock(ball, { x: pad.x, y: 86 }, pads);
@@ -52,18 +55,18 @@ test('each of the three docks is reachable from the live launch with a timed fli
     restitution: 0.78,
   };
   const shots = [
-    { pressAt: 271, duration: 8, target: 'Luna' },
-    { pressAt: 354, duration: 12, target: 'Deep Space' },
-    { pressAt: 264, duration: 8, target: 'Titan' },
+    { pressAt: 261, duration: 8, both: true, target: 'Luna' },
+    { pressAt: 276, duration: 8, both: false, target: 'Deep Space' },
+    { pressAt: 260, duration: 8, both: true, target: 'Titan' },
   ];
-  for (const { pressAt, duration, target } of shots) {
+  for (const { pressAt, duration, both, target } of shots) {
     const ball = { x: 150, y: 130, vx: 155, vy: 0, radius: 12 };
     const flippers = [makeFlipper(68, 1), makeFlipper(232, -1)];
     const contacts = planets.map(() => ({ active: false }));
     let dock = null;
     for (let tick = 0; tick < 600 && !dock; tick++) {
       for (const [i, flipper] of flippers.entries()) {
-        advanceFlipper(flipper, i === 1 && tick >= pressAt && tick < pressAt + duration, dt);
+        advanceFlipper(flipper, (both || i === 1) && tick >= pressAt && tick < pressAt + duration, dt);
       }
       const previous = { x: ball.x, y: ball.y };
       stepBall(ball, dt, settings);

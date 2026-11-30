@@ -1,7 +1,7 @@
 export const planets = [
-  { x: 84, y: 215, radius: 21, restitution: 0.95, points: 100, color: '#91b7ff', shade: '#3559a6' },
-  { x: 148, y: 288, radius: 18, restitution: 0.95, points: 100, color: '#ba9cff', shade: '#674095', ring: true },
-  { x: 220, y: 235, radius: 22, restitution: 0.95, points: 100, color: '#ffc086', shade: '#a64648' },
+  { x: 84, y: 215, radius: 16, restitution: 0.95, points: 100, color: '#91b7ff', shade: '#3559a6' },
+  { x: 150, y: 172, radius: 14, restitution: 0.95, points: 100, color: '#ba9cff', shade: '#674095', ring: true },
+  { x: 220, y: 235, radius: 17, restitution: 0.95, points: 100, color: '#ffc086', shade: '#a64648' },
 ];
 
 export const pads = [
@@ -55,7 +55,7 @@ export function drawPads(ctx, activePad) {
   }
 }
 
-export function drawPlanet(ctx, planet) {
+export function drawPlanet(ctx, planet, hit, reducedMotion) {
   const { x, y, radius, color, shade, ring } = planet;
   if (ring) {
     ctx.beginPath();
@@ -88,20 +88,22 @@ export function drawPlanet(ctx, planet) {
     ctx.lineWidth = 3;
     ctx.stroke();
   }
+
+  if (hit <= 0) return;
+  ctx.save();
+  ctx.globalAlpha = hit;
+  ctx.strokeStyle = '#fff0a5';
+  ctx.lineWidth = 3;
+  ctx.beginPath();
+  const spread = reducedMotion ? 0 : (1 - hit) * 12;
+  ctx.arc(x, y, radius + 4 + spread, 0, Math.PI * 2);
+  ctx.stroke();
+  ctx.restore();
 }
 
-export function drawShip(ctx, ball) {
-  const { x, y, radius } = ball;
+export function drawBall(ctx, ball) {
   ctx.beginPath();
-  ctx.arc(x, y, radius, 0, Math.PI * 2);
+  ctx.arc(ball.x, ball.y, ball.radius, 0, Math.PI * 2);
   ctx.fillStyle = '#f7fbff';
-  ctx.fill();
-  ctx.fillStyle = '#243e6d';
-  ctx.beginPath();
-  ctx.moveTo(x, y - 7);
-  ctx.lineTo(x + 6, y + 5);
-  ctx.lineTo(x, y + 3);
-  ctx.lineTo(x - 6, y + 5);
-  ctx.closePath();
   ctx.fill();
 }
