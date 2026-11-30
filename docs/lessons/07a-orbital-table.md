@@ -34,3 +34,7 @@ Capture subtracts 300 points once and can take the total below zero. The countdo
 Aim up through the dashed gate on the right, below the orange planet. The ramp carries the ball around the back, lights five lamps worth 100 points apiece, then bends left to clear the blue planet and releases below it. The gate catches the ball only from below, not from the side. The track runs above the ordinary playfield, so a rolling ball on the ramp does not collide with planets or dock while it is up there.
 
 The curve is sampled once into a list that stores distance along the track. The renderer draws the same list that the ball follows. Each simulation step advances by a fixed distance, so the ball rolls at a steady speed through both tight and wide bends. A cursor counts the lamps passed this ride; it only advances, so a held or paused frame can't pay twice. A fresh ride clears the five lights and can earn another 500 points.
+
+## Compact start and vertical drop
+
+Tap either flipper (or press a left or right arrow key) to launch the waiting ball. It starts below the gap between the center and right ports, with no horizontal velocity, so it falls straight until its first collision. A held flipper or repeating arrow key cannot start the next ball automatically: the round waits for a fresh press. After game over a new flipper press starts a fresh three-ball round. The top control is reserved for pause and resume.

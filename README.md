@@ -1,6 +1,6 @@
 # Partner Pinball
 
-A mobile-first pinball game built lesson by lesson with vanilla JavaScript, Canvas 2D, and Vite. The Orbital Table is a three-ball space pinball round with three 50-point planets, bonus docking lanes, a black hole, and a five-light ramp.
+A mobile-first pinball game built lesson by lesson with vanilla JavaScript, Canvas 2D, and Vite. The Orbital Table is a three-ball space pinball round with three 50-point planets, bonus docking lanes, a black hole, and a five-light ramp. Tap either flipper or press a left/right arrow key to launch. Use Pause or P to pause.
 
 ## Run locally
 
@@ -23,7 +23,7 @@ On a trusted shared Wi-Fi network, run `npm run dev -- --host 0.0.0.0` and open 
 
 1. In Vercel, create a project and import `DevCabin/partner-pinball` from GitHub. Use the repository root, with `main` as the production branch.
 2. Keep the Vite preset. The checked-in `vercel.json` runs `npm ci`, builds with `npm run build`, and serves `dist`. Vercel uses the supported Node 24.x runtime; the local setup pins the patch version for reproducibility.
-3. Deploy and open the resulting HTTPS URL. This checkpoint needs no environment variables or database. Confirm that the Orbital Table header, three planets, numbered docks, ramp lights, launch, and working flippers appear at a phone width.
+3. Deploy and open the resulting HTTPS URL. This checkpoint needs no environment variables or database. Confirm that the three planets, numbered docks, ramp lights, and launch from either flipper appear at a phone width.
 
 After GitHub is connected to the project, use Vercel previews to check lesson branches before merging. Later, the same project can serve Vercel Functions under `/api` and store room state in a managed database. Keep future database credentials server-side and separate between Preview and Production. See [Vite on Vercel](https://vercel.com/docs/frameworks/frontend/vite).
 

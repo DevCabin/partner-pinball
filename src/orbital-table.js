@@ -1,4 +1,4 @@
-export const orbitalLaunch = { x: 150, y: 130, vx: 142, vy: 0, radius: 9 };
+export const orbitalLaunch = { x: 200, y: 114, vx: 0, vy: 0, radius: 9 };
 
 export const planets = [
   { x: 84, y: 215, radius: 12, restitution: 0.95, points: 50, color: '#91b7ff', shade: '#3559a6' },

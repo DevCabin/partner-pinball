@@ -7,26 +7,22 @@
   </head>
   <body>
     <main class="machine">
-      <header>
-        <p class="eyebrow">Orbital Table</p>
-        <h1>Partner Pinball</h1>
-        <p id="game-status" aria-live="polite">Launch your ship. Aim for the three docks.</p>
-      </header>
-
+      <h1 class="sr-only">Partner Pinball: Orbital Table</h1>
       <div class="scoreboard">
         <div class="score-values">
           <span>Score <output id="score">0</output></span>
-          <span>Balls left <output id="balls-left">3</output></span>
+          <span>Balls <output id="balls-left">3</output></span>
         </div>
-        <button id="game-action" type="button">Launch ball</button>
+        <button id="game-action" type="button" hidden>Pause</button>
+        <p id="game-status" aria-live="polite">Tap a flipper to launch.</p>
       </div>
       <canvas id="table" aria-label="Space pinball playfield. Docks at the top: Luna 250, Deep Space 750, Titan 500. A black hole sits on the upper left. The right ramp has five 100-point lights." aria-describedby="game-status">
         This browser does not support Canvas.
       </canvas>
 
       <div class="controls" role="group" aria-label="Flipper controls">
-        <button id="left-flipper" type="button" aria-keyshortcuts="ArrowLeft">Left flipper</button>
-        <button id="right-flipper" type="button" aria-keyshortcuts="ArrowRight">Right flipper</button>
+        <button id="left-flipper" type="button" aria-label="Left flipper" aria-keyshortcuts="ArrowLeft">Left</button>
+        <button id="right-flipper" type="button" aria-label="Right flipper" aria-keyshortcuts="ArrowRight">Right</button>
       </div>
     </main>
     <script type="module" src="/src/main.js"></script>

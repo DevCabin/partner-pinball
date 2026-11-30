@@ -17,7 +17,7 @@ const action = document.querySelector('#game-action');
 const input = bindFlipperInput({
   left: document.querySelector('#left-flipper'),
   right: document.querySelector('#right-flipper'),
-});
+}, startFromFlipper);
 
 const table = { width: 300, height: 500 };
 const wall = { inset: 12, lineWidth: 4 };
@@ -115,20 +115,20 @@ function update(dt) {
   rampRide = enterRamp(ball, previous);
   if (rampRide) {
     rampLights = 0;
-    status.textContent = 'On the ramp. Five lights, 100 points each.';
+    status.textContent = 'Ramp: 100 per light.';
     return;
   }
 
   if (enterBlackHole(ball, blackHoleState, dt)) {
     changeScore(-blackHole.penalty);
-    status.textContent = `Black hole: −${blackHole.penalty}. Ejecting in ${blackHole.holdSeconds}s.`;
+    status.textContent = `Black hole: −${blackHole.penalty} · ${blackHole.holdSeconds}s`;
     return;
   }
 
   docking = enterDock(ball, previous, pads);
   if (docking) {
     changeScore(docking.pad.points);
-    status.textContent = `Docked at ${docking.pad.name}: +${docking.pad.points}.`;
+    status.textContent = `${docking.pad.name} dock: +${docking.pad.points}`;
   }
 
   if (ball.y - ball.radius >= table.height && loseBall(game)) updateHud();
@@ -141,23 +141,24 @@ function changeScore(delta) {
 
 function updateHud() {
   const labels = {
-    ready: ['Launch ball', 'Launch your ship. Aim for the three docks.'],
-    'in-play': ['Pause', 'Hold flippers or arrow keys. Aim for a dock.'],
-    paused: ['Resume', 'Paused. Resume when you’re ready.'],
-    'ball-lost': ['Launch next ball', 'Ball lost. Your score carries over.'],
-    'game-over': ['New game', 'Game over. Start a new round?'],
+    ready: ['', 'Tap a flipper to launch.'],
+    'in-play': ['Pause', ''],
+    paused: ['Resume', 'Paused.'],
+    'ball-lost': ['', 'Tap a flipper for the next ball.'],
+    'game-over': ['', 'Game over. Tap a flipper.'],
   };
   const [label, message] = labels[game.phase];
   ballsOutput.value = String(game.ballsLeft);
   scoreOutput.value = String(game.score);
   action.textContent = label;
+  action.hidden = !label;
   if (game.phase === 'in-play' || game.phase === 'paused') {
     action.setAttribute('aria-keyshortcuts', 'P');
   } else {
     action.removeAttribute('aria-keyshortcuts');
   }
   if (game.phase === 'in-play' && rampRide) {
-    status.textContent = 'On the ramp. Five lights, 100 points each.';
+    status.textContent = 'Ramp: 100 per light.';
   } else if (game.phase === 'in-play' && blackHoleState.remaining > 0) {
     status.textContent = 'Black hole! Waiting to eject.';
   } else {
@@ -253,16 +254,12 @@ function setPaused(paused) {
 }
 
 action.addEventListener('click', () => {
-  if (game.phase === 'in-play' || game.phase === 'paused') {
-    setPaused(game.phase === 'in-play');
-    return;
-  }
+  setPaused(game.phase === 'in-play');
+});
 
-  if (game.phase === 'game-over') {
-    game = createGame();
-  } else if (!launchBall(game)) {
-    return;
-  }
+function startFromFlipper() {
+  if (game.phase === 'game-over') game = createGame();
+  if (!launchBall(game)) return;
 
   Object.assign(ball, orbitalLaunch);
   for (const contact of planetContacts) {
@@ -275,7 +272,7 @@ action.addEventListener('click', () => {
   blackHoleState = createBlackHoleState();
   resetClock();
   updateHud();
-});
+}
 
 updateHud();
 

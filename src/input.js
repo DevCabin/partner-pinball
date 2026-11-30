@@ -1,4 +1,4 @@
-export function bindFlipperInput(buttons) {
+export function bindFlipperInput(buttons, onPress) {
   const sides = Object.keys(buttons);
   const pointers = { left: new Set(), right: new Set() };
   const keys = new Map();
@@ -14,10 +14,15 @@ export function bindFlipperInput(buttons) {
   for (const side of sides) {
     const button = buttons[side];
     button.addEventListener('pointerdown', event => {
-      if (event.button !== 0) return;
+      if (event.button !== 0 || pointers[side].has(event.pointerId)) return;
       pointers[side].add(event.pointerId);
       button.setPointerCapture(event.pointerId);
       syncButtons();
+      onPress();
+    });
+    button.addEventListener('click', event => {
+      // A click from assistive technology may not have a preceding pointer event.
+      if (event.detail === 0) onPress();
     });
     for (const name of ['pointerup', 'pointercancel', 'lostpointercapture']) {
       button.addEventListener(name, event => {
@@ -35,8 +40,10 @@ export function bindFlipperInput(buttons) {
     }
     if (!side) return;
     event.preventDefault();
+    if (event.repeat || keys.has(event.code)) return;
     keys.set(event.code, side);
     syncButtons();
+    onPress();
   });
 
   window.addEventListener('keyup', event => {
