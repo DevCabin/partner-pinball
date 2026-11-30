@@ -1,6 +1,6 @@
 # Partner Pinball
 
-A mobile-first pinball game built lesson by lesson with vanilla JavaScript, Canvas 2D, and Vite. In Lesson 5, two flippers respond to touch and keyboard input. Use **Replay** to reset the demo and practice the first left flipper shot.
+A mobile-first pinball game built lesson by lesson with vanilla JavaScript, Canvas 2D, and Vite. In Lesson 6, launch three balls, keep the score between drains, and start a new round when all three are gone.
 
 ## Run locally
 
@@ -23,11 +23,11 @@ On a trusted shared Wi-Fi network, run `npm run dev -- --host 0.0.0.0` and open 
 
 1. In Vercel, create a project and import `DevCabin/partner-pinball` from GitHub. Use the repository root, with `main` as the production branch.
 2. Keep the Vite preset. The checked-in `vercel.json` runs `npm ci`, builds with `npm run build`, and serves `dist`. Vercel uses the supported Node 24.x runtime; the local setup pins the patch version for reproducibility.
-3. Deploy and open the resulting HTTPS URL. This checkpoint needs no environment variables or database. Confirm that the Lesson 5 header, working flipper buttons, and a score increasing on bumper hits appear at a phone width.
+3. Deploy and open the resulting HTTPS URL. This checkpoint needs no environment variables or database. Confirm that the Lesson 6 header, launch, working flipper controls, and the score and ball counters appear at a phone width.
 
 After GitHub is connected to the project, use Vercel previews to check lesson branches before merging. Later, the same project can serve Vercel Functions under `/api` and store room state in a managed database. Keep future database credentials server-side and separate between Preview and Production. See [Vite on Vercel](https://vercel.com/docs/frameworks/frontend/vite).
 
-Run `npm test` to check physics and flipper geometry without a browser.
+Run `npm test` to check physics, flipper geometry, and solo game rules without a browser.
 
 ## Where to start reading
 
@@ -36,8 +36,9 @@ Run `npm test` to check physics and flipper geometry without a browser.
 | `index.html` | Declares the heading, score, Canvas, and future controls. Its module script loads `main.js`. |
 | `src/main.js` | The JavaScript entry point. It runs the simulation clock and draws the table and ball. |
 | `src/physics.js` | Advances the ball and resolves wall and circular bumper collisions. |
+| `src/game.js` | Controls legal launches, spends a ball on a drain, and keeps the score across balls. |
 | `src/input.js` and `src/flippers.js` | Track held controls, swing the flippers, and resolve ball contact. |
 | `src/style.css` | Sizes the portrait layout and the Canvas element on the page. It doesn't draw pixels into the Canvas. |
 | `package.json` and `package-lock.json` | Declare the Vite commands and pin the dependency tree for `npm ci`. |
 
-See the [build and course plan](docs/build-plan.md). The [Lesson 2 notes](docs/lessons/02-animation-and-time.md) cover the clock, and the [Lesson 3 notes](docs/lessons/03-gravity-and-walls.md) explain gravity and wall bounces. The [Lesson 4 notes](docs/lessons/04-bumpers-and-scoring.md) cover contact and scoring. The [Lesson 5 notes](docs/lessons/05-mobile-flippers.md) cover touch input and moving flipper collisions.
+See the [build and course plan](docs/build-plan.md). The [Lesson 2 notes](docs/lessons/02-animation-and-time.md) cover the clock, and the [Lesson 3 notes](docs/lessons/03-gravity-and-walls.md) explain gravity and wall bounces. The [Lesson 4 notes](docs/lessons/04-bumpers-and-scoring.md) cover contact and scoring. The [Lesson 5 notes](docs/lessons/05-mobile-flippers.md) cover touch input and moving flipper collisions. The [Lesson 6 notes](docs/lessons/06-launch-drain-restart.md) explain the three-ball loop.

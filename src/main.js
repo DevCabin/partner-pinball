@@ -1,11 +1,15 @@
 import './style.css';
 import { advanceFlipper, flipperTip, makeFlipper, resolveFlipper } from './flippers.js';
+import { addPoints, createGame, launchBall, loseBall } from './game.js';
 import { bindFlipperInput } from './input.js';
 import { resolveBumper, stepBall } from './physics.js';
 
 const canvas = document.querySelector('#table');
 const ctx = canvas.getContext('2d');
 const scoreOutput = document.querySelector('#score');
+const ballsOutput = document.querySelector('#balls-left');
+const status = document.querySelector('#game-status');
+const action = document.querySelector('#game-action');
 const input = bindFlipperInput({
   left: document.querySelector('#left-flipper'),
   right: document.querySelector('#right-flipper'),
@@ -14,6 +18,7 @@ const input = bindFlipperInput({
 const table = { width: 300, height: 500 };
 const wall = { inset: 12, lineWidth: 4 };
 const innerEdge = wall.inset + wall.lineWidth / 2;
+const drain = { left: 102, right: 198 };
 const physics = {
   bounds: {
     left: innerEdge,
@@ -21,15 +26,16 @@ const physics = {
     top: innerEdge,
     bottom: table.height - innerEdge,
   },
+  drain,
   gravity: 560, // Table units per second squared.
   restitution: 0.78,
 };
-const launch = { x: 150, y: 130, vx: 145, vy: 0, radius: 12 };
+const launch = { x: 150, y: 130, vx: 155, vy: 0, radius: 12 };
 const ball = { ...launch };
-const flippers = { left: makeFlipper(80, 1), right: makeFlipper(220, -1) };
+const flippers = { left: makeFlipper(68, 1), right: makeFlipper(232, -1) };
 const bumper = { x: 220, y: 235, radius: 22, restitution: 0.95, points: 100 };
 const bumperContact = { active: false };
-let score = 0;
+let game = createGame();
 
 const step = 1 / 120; // Seconds per simulation update.
 const maxFrameTime = 0.1; // Don't catch up more than 100 ms at once.
@@ -57,12 +63,31 @@ function update(dt) {
   for (const [side, flipper] of Object.entries(flippers)) {
     advanceFlipper(flipper, input.held(side), dt);
   }
+  if (game.phase !== 'in-play') return;
+
   stepBall(ball, dt, physics);
   if (resolveBumper(ball, bumper, bumperContact) === 'bumper-hit') {
-    score += bumper.points;
-    scoreOutput.value = String(score);
+    addPoints(game, bumper.points);
+    scoreOutput.value = String(game.score);
   }
   for (const flipper of Object.values(flippers)) resolveFlipper(ball, flipper);
+
+  if (ball.y - ball.radius >= table.height && loseBall(game)) updateHud();
+}
+
+function updateHud() {
+  const labels = {
+    ready: ['Launch ball', 'Tap Launch ball to play.'],
+    'in-play': ['In play', 'Hold the buttons or arrow keys to swing the flippers.'],
+    'ball-lost': ['Launch next ball', 'Ball lost. Your score carries over.'],
+    'game-over': ['New game', 'Game over. Start a new round?'],
+  };
+  const [label, message] = labels[game.phase];
+  ballsOutput.value = String(game.ballsLeft);
+  scoreOutput.value = String(game.score);
+  action.textContent = label;
+  action.disabled = game.phase === 'in-play';
+  status.textContent = message;
 }
 
 function draw() {
@@ -77,7 +102,17 @@ function draw() {
   ctx.strokeStyle = '#7de1cb';
   ctx.lineWidth = wall.lineWidth;
   const inset = wall.inset;
-  ctx.strokeRect(inset, inset, table.width - 2 * inset, table.height - 2 * inset);
+  const rightEdge = table.width - inset;
+  const bottomEdge = table.height - inset;
+  ctx.beginPath();
+  ctx.lineCap = 'butt';
+  ctx.moveTo(drain.left, bottomEdge);
+  ctx.lineTo(inset, bottomEdge);
+  ctx.lineTo(inset, inset);
+  ctx.lineTo(rightEdge, inset);
+  ctx.lineTo(rightEdge, bottomEdge);
+  ctx.lineTo(drain.right, bottomEdge);
+  ctx.stroke();
 
   ctx.beginPath();
   ctx.arc(bumper.x, bumper.y, bumper.radius, 0, Math.PI * 2);
@@ -95,10 +130,12 @@ function draw() {
     ctx.stroke();
   }
 
-  ctx.beginPath();
-  ctx.arc(ball.x, ball.y, ball.radius, 0, Math.PI * 2);
-  ctx.fillStyle = '#f4f8fc';
-  ctx.fill();
+  if (game.phase === 'ready' || game.phase === 'in-play') {
+    ctx.beginPath();
+    ctx.arc(ball.x, ball.y, ball.radius, 0, Math.PI * 2);
+    ctx.fillStyle = '#f4f8fc';
+    ctx.fill();
+  }
 }
 
 function frame(now) {
@@ -123,14 +160,21 @@ const observer = new ResizeObserver(([entry]) => {
 });
 observer.observe(canvas);
 
-document.querySelector('#replay').addEventListener('click', () => {
+action.addEventListener('click', () => {
+  if (game.phase === 'game-over') {
+    game = createGame();
+  } else if (!launchBall(game)) {
+    return;
+  }
+
   Object.assign(ball, launch);
   bumperContact.active = false;
-  score = 0;
-  scoreOutput.value = '0';
   lastTime = null;
   accumulator = 0;
+  updateHud();
 });
+
+updateHud();
 
 document.addEventListener('visibilitychange', () => {
   // Resume from here instead of simulating the time spent away.

@@ -8,14 +8,17 @@
   <body>
     <main class="machine">
       <header>
-        <p class="eyebrow">Lesson 5</p>
+        <p class="eyebrow">Lesson 6</p>
         <h1>Partner Pinball</h1>
-        <p id="game-status">Hold the buttons or arrow keys to swing the flippers.</p>
+        <p id="game-status" aria-live="polite">Tap Launch ball to play.</p>
       </header>
 
       <div class="scoreboard">
-        <span>Score <output id="score">0</output></span>
-        <button id="replay" type="button">Replay</button>
+        <div class="score-values">
+          <span>Score <output id="score">0</output></span>
+          <span>Balls left <output id="balls-left">3</output></span>
+        </div>
+        <button id="game-action" type="button">Launch ball</button>
       </div>
       <canvas id="table" aria-label="Pinball playfield" aria-describedby="game-status">
         This browser does not support Canvas.

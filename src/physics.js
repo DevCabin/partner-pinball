@@ -1,5 +1,5 @@
 // Advance one fixed step. Mutates the ball's position and velocity.
-export function stepBall(ball, dt, { bounds, gravity, restitution }) {
+export function stepBall(ball, dt, { bounds, drain, gravity, restitution }) {
   ball.vy += gravity * dt;
   ball.x += ball.vx * dt;
   ball.y += ball.vy * dt;
@@ -21,6 +21,11 @@ export function stepBall(ball, dt, { bounds, gravity, restitution }) {
     ball.y = top;
     if (ball.vy < 0) ball.vy = -ball.vy * restitution;
   } else if (ball.y >= bottom) {
+    if (drain) {
+      const fits = ball.x - ball.radius >= drain.left && ball.x + ball.radius <= drain.right;
+      // Once the center clears the floor, don't pull the ball back up onto it.
+      if (fits || ball.y >= bounds.bottom) return;
+    }
     ball.y = bottom;
     if (ball.vy > 0) {
       const bounce = -ball.vy * restitution;
