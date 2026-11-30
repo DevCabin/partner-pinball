@@ -43,3 +43,5 @@ Run `npm test` to check physics, flipper geometry, and solo game rules without a
 | `package.json` and `package-lock.json` | Declare the Vite commands and pin the dependency tree for `npm ci`. |
 
 See the [build and course plan](docs/build-plan.md). The [Lesson 2 notes](docs/lessons/02-animation-and-time.md) cover the clock, and the [Lesson 3 notes](docs/lessons/03-gravity-and-walls.md) explain gravity and wall bounces. The [Lesson 4 notes](docs/lessons/04-bumpers-and-scoring.md) cover contact and scoring. The [Lesson 5 notes](docs/lessons/05-mobile-flippers.md) cover touch input and moving flipper collisions. The [Lesson 6 notes](docs/lessons/06-launch-drain-restart.md) explain the three-ball loop. The [Lesson 7 notes](docs/lessons/07-solo-mobile-polish.md) cover focus, pause, and phone testing. The [Orbital Table notes](docs/lessons/07a-orbital-table.md) explain planet hitboxes and docking bonuses.
+
+The [two-player rules lesson](docs/lessons/08-two-player-match-rules.md) covers room codes, turn order, and the scoreboard model. The live table is still solo; cross-device rooms are the next phase.
