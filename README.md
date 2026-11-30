@@ -1,6 +1,6 @@
 # Partner Pinball
 
-A mobile-first pinball game built lesson by lesson with vanilla JavaScript, Canvas 2D, and Vite. In Lesson 7, play a three-ball round with mobile flippers and pause or resume without losing the ball.
+A mobile-first pinball game built lesson by lesson with vanilla JavaScript, Canvas 2D, and Vite. The Orbital Table is a three-ball space pinball round with three planet bumpers and three bonus docking lanes.
 
 ## Run locally
 
@@ -23,7 +23,7 @@ On a trusted shared Wi-Fi network, run `npm run dev -- --host 0.0.0.0` and open 
 
 1. In Vercel, create a project and import `DevCabin/partner-pinball` from GitHub. Use the repository root, with `main` as the production branch.
 2. Keep the Vite preset. The checked-in `vercel.json` runs `npm ci`, builds with `npm run build`, and serves `dist`. Vercel uses the supported Node 24.x runtime; the local setup pins the patch version for reproducibility.
-3. Deploy and open the resulting HTTPS URL. This checkpoint needs no environment variables or database. Confirm that the Lesson 7 header, launch, pause/resume, and working flippers appear at a phone width.
+3. Deploy and open the resulting HTTPS URL. This checkpoint needs no environment variables or database. Confirm that the Orbital Table header, three planets, three numbered docks, launch, and working flippers appear at a phone width.
 
 After GitHub is connected to the project, use Vercel previews to check lesson branches before merging. Later, the same project can serve Vercel Functions under `/api` and store room state in a managed database. Keep future database credentials server-side and separate between Preview and Production. See [Vite on Vercel](https://vercel.com/docs/frameworks/frontend/vite).
 
@@ -38,7 +38,8 @@ Run `npm test` to check physics, flipper geometry, and solo game rules without a
 | `src/physics.js` | Advances the ball and resolves wall and circular bumper collisions. |
 | `src/game.js` | Controls launches, pauses, drains, and score across balls. |
 | `src/input.js` and `src/flippers.js` | Track held controls, swing the flippers, and resolve ball contact. |
+| `src/orbital-table.js` and `src/docking.js` | Define the space table, draw the theme, and handle scoring-lane capture and release. |
 | `src/style.css` | Sizes the portrait layout and the Canvas element on the page. It doesn't draw pixels into the Canvas. |
 | `package.json` and `package-lock.json` | Declare the Vite commands and pin the dependency tree for `npm ci`. |
 
-See the [build and course plan](docs/build-plan.md). The [Lesson 2 notes](docs/lessons/02-animation-and-time.md) cover the clock, and the [Lesson 3 notes](docs/lessons/03-gravity-and-walls.md) explain gravity and wall bounces. The [Lesson 4 notes](docs/lessons/04-bumpers-and-scoring.md) cover contact and scoring. The [Lesson 5 notes](docs/lessons/05-mobile-flippers.md) cover touch input and moving flipper collisions. The [Lesson 6 notes](docs/lessons/06-launch-drain-restart.md) explain the three-ball loop. The [Lesson 7 notes](docs/lessons/07-solo-mobile-polish.md) cover focus, pause, and phone testing.
+See the [build and course plan](docs/build-plan.md). The [Lesson 2 notes](docs/lessons/02-animation-and-time.md) cover the clock, and the [Lesson 3 notes](docs/lessons/03-gravity-and-walls.md) explain gravity and wall bounces. The [Lesson 4 notes](docs/lessons/04-bumpers-and-scoring.md) cover contact and scoring. The [Lesson 5 notes](docs/lessons/05-mobile-flippers.md) cover touch input and moving flipper collisions. The [Lesson 6 notes](docs/lessons/06-launch-drain-restart.md) explain the three-ball loop. The [Lesson 7 notes](docs/lessons/07-solo-mobile-polish.md) cover focus, pause, and phone testing. The [Orbital Table notes](docs/lessons/07a-orbital-table.md) explain planet hitboxes and docking bonuses.

@@ -1,7 +1,9 @@
 import './style.css';
+import { advanceDock, enterDock } from './docking.js';
 import { advanceFlipper, flipperTip, makeFlipper, resolveFlipper } from './flippers.js';
 import { addPoints, createGame, launchBall, loseBall, pauseGame, resumeGame } from './game.js';
 import { bindFlipperInput } from './input.js';
+import { drawPads, drawPlanet, drawShip, drawStars, pads, planets } from './orbital-table.js';
 import { resolveBumper, stepBall } from './physics.js';
 
 const canvas = document.querySelector('#table');
@@ -33,8 +35,8 @@ const physics = {
 const launch = { x: 150, y: 130, vx: 155, vy: 0, radius: 12 };
 const ball = { ...launch };
 const flippers = { left: makeFlipper(68, 1), right: makeFlipper(232, -1) };
-const bumper = { x: 220, y: 235, radius: 22, restitution: 0.95, points: 100 };
-const bumperContact = { active: false };
+const planetContacts = planets.map(() => ({ active: false }));
+let docking = null;
 let game = createGame();
 
 const step = 1 / 120; // Seconds per simulation update.
@@ -67,20 +69,36 @@ function update(dt) {
   }
   if (game.phase !== 'in-play') return;
 
+  if (docking) {
+    if (advanceDock(ball, docking, dt)) docking = null;
+    return;
+  }
+
+  const previous = { x: ball.x, y: ball.y };
   stepBall(ball, dt, physics);
-  if (resolveBumper(ball, bumper, bumperContact) === 'bumper-hit') {
-    addPoints(game, bumper.points);
-    scoreOutput.value = String(game.score);
+  for (const [index, planet] of planets.entries()) {
+    if (resolveBumper(ball, planet, planetContacts[index]) === 'bumper-hit') award(planet.points);
   }
   for (const flipper of Object.values(flippers)) resolveFlipper(ball, flipper);
+
+  docking = enterDock(ball, previous, pads);
+  if (docking) {
+    award(docking.pad.points);
+    status.textContent = `Docked at ${docking.pad.name}: +${docking.pad.points}.`;
+  }
 
   if (ball.y - ball.radius >= table.height && loseBall(game)) updateHud();
 }
 
+function award(points) {
+  addPoints(game, points);
+  scoreOutput.value = String(game.score);
+}
+
 function updateHud() {
   const labels = {
-    ready: ['Launch ball', 'Tap Launch ball to play.'],
-    'in-play': ['Pause', 'Hold the buttons or arrow keys to swing the flippers.'],
+    ready: ['Launch ball', 'Launch your ship. Aim for the three docks.'],
+    'in-play': ['Pause', 'Hold flippers or arrow keys. Aim for a dock.'],
     paused: ['Resume', 'Paused. Resume when you’re ready.'],
     'ball-lost': ['Launch next ball', 'Ball lost. Your score carries over.'],
     'game-over': ['New game', 'Game over. Start a new round?'],
@@ -106,7 +124,8 @@ function draw() {
   const { scale, offsetX, offsetY } = view;
   ctx.setTransform(scale, 0, 0, scale, offsetX, offsetY);
 
-  ctx.strokeStyle = '#7de1cb';
+  drawStars(ctx);
+  ctx.strokeStyle = '#89c4ef';
   ctx.lineWidth = wall.lineWidth;
   const inset = wall.inset;
   const rightEdge = table.width - inset;
@@ -121,10 +140,8 @@ function draw() {
   ctx.lineTo(drain.right, bottomEdge);
   ctx.stroke();
 
-  ctx.beginPath();
-  ctx.arc(bumper.x, bumper.y, bumper.radius, 0, Math.PI * 2);
-  ctx.fillStyle = '#f6a85e';
-  ctx.fill();
+  drawPads(ctx, docking?.pad);
+  for (const planet of planets) drawPlanet(ctx, planet);
 
   for (const flipper of Object.values(flippers)) {
     const tip = flipperTip(flipper);
@@ -133,15 +150,12 @@ function draw() {
     ctx.lineTo(tip.x, tip.y);
     ctx.lineWidth = flipper.radius * 2;
     ctx.lineCap = 'round';
-    ctx.strokeStyle = '#7de1cb';
+    ctx.strokeStyle = '#92e4da';
     ctx.stroke();
   }
 
   if (game.phase === 'ready' || game.phase === 'in-play' || game.phase === 'paused') {
-    ctx.beginPath();
-    ctx.arc(ball.x, ball.y, ball.radius, 0, Math.PI * 2);
-    ctx.fillStyle = '#f4f8fc';
-    ctx.fill();
+    drawShip(ctx, ball);
   }
 }
 
@@ -197,7 +211,8 @@ action.addEventListener('click', () => {
   }
 
   Object.assign(ball, launch);
-  bumperContact.active = false;
+  for (const contact of planetContacts) contact.active = false;
+  docking = null;
   resetClock();
   updateHud();
 });

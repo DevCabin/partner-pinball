@@ -2,7 +2,7 @@
   font-family: system-ui, sans-serif;
   color-scheme: dark;
   color: #f4f8fc;
-  background: #0d1521;
+  background: #0b1020;
 }
 
 * {
@@ -67,7 +67,7 @@ body {
   aspect-ratio: 3 / 5;
   border: 1px solid #587188;
   border-radius: 0.6rem;
-  background: #142332;
+  background: radial-gradient(ellipse at 52% 38%, #1b2651, #10182f 72%);
 }
 
 .controls {

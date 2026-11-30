@@ -1,0 +1,107 @@
+export const planets = [
+  { x: 84, y: 215, radius: 21, restitution: 0.95, points: 100, color: '#91b7ff', shade: '#3559a6' },
+  { x: 148, y: 288, radius: 18, restitution: 0.95, points: 100, color: '#ba9cff', shade: '#674095', ring: true },
+  { x: 220, y: 235, radius: 22, restitution: 0.95, points: 100, color: '#ffc086', shade: '#a64648' },
+];
+
+export const pads = [
+  { name: 'Luna', x: 65, y: 61, entryY: 85, width: 77, points: 250 },
+  { name: 'Deep Space', x: 150, y: 61, entryY: 85, width: 77, points: 750 },
+  { name: 'Titan', x: 235, y: 61, entryY: 85, width: 77, points: 500 },
+];
+
+const stars = [
+  [98,112], [187,103], [258,121], [38,133], [125,169], [199,154],
+  [62,177], [269,179], [32,250], [143,238], [265,271], [53,282],
+  [91,308], [204,310], [48,345], [260,356], [119,366], [184,387],
+  [48,416], [263,432], [119,465], [183,465],
+];
+
+export function drawStars(ctx) {
+  for (const [i, [x, y]] of stars.entries()) {
+    ctx.fillStyle = i % 4 === 0 ? '#6375a8' : '#374676';
+    ctx.fillRect(x, y, i % 4 === 0 ? 3 : 2, i % 4 === 0 ? 3 : 2);
+  }
+}
+
+export function drawPads(ctx, activePad) {
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.font = '700 21px system-ui, sans-serif';
+  ctx.lineWidth = 3;
+  for (const pad of pads) {
+    const left = pad.x - pad.width / 2;
+    const right = pad.x + pad.width / 2;
+    const active = pad === activePad;
+    ctx.fillStyle = active ? '#345974' : '#182547';
+    ctx.fillRect(left, 25, pad.width, pad.entryY - 25);
+    ctx.strokeStyle = active ? '#fff0a5' : '#89aecf';
+    ctx.beginPath();
+    ctx.moveTo(left, pad.entryY);
+    ctx.lineTo(left, 25);
+    ctx.lineTo(right, 25);
+    ctx.lineTo(right, pad.entryY);
+    ctx.stroke();
+    ctx.fillStyle = '#fff0a5';
+    ctx.fillText(String(pad.points), pad.x, 39);
+    // A dashed line marks the entry that the physics checks.
+    ctx.setLineDash([4, 4]);
+    ctx.strokeStyle = active ? '#fff0a5' : '#627ca4';
+    ctx.beginPath();
+    ctx.moveTo(left, pad.entryY);
+    ctx.lineTo(right, pad.entryY);
+    ctx.stroke();
+    ctx.setLineDash([]);
+  }
+}
+
+export function drawPlanet(ctx, planet) {
+  const { x, y, radius, color, shade, ring } = planet;
+  if (ring) {
+    ctx.beginPath();
+    ctx.ellipse(x, y, radius * 1.65, radius * 0.53, -0.32, 0, Math.PI * 2);
+    ctx.strokeStyle = '#dfc7ff';
+    ctx.lineWidth = 3;
+    ctx.stroke();
+  }
+
+  ctx.save();
+  ctx.beginPath();
+  ctx.arc(x, y, radius, 0, Math.PI * 2);
+  ctx.fillStyle = color;
+  ctx.fill();
+  ctx.clip();
+  ctx.fillStyle = shade;
+  ctx.beginPath();
+  ctx.ellipse(x + radius * 0.35, y + radius * 0.72, radius * 1.23, radius * 0.51, -0.42, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = '#ffffff45';
+  ctx.beginPath();
+  ctx.ellipse(x - radius * 0.22, y - radius * 0.31, radius * 0.57, radius * 0.22, -0.3, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.restore();
+
+  if (ring) {
+    ctx.beginPath();
+    ctx.ellipse(x, y, radius * 1.65, radius * 0.53, -0.32, 0, Math.PI);
+    ctx.strokeStyle = '#dfc7ff';
+    ctx.lineWidth = 3;
+    ctx.stroke();
+  }
+}
+
+export function drawShip(ctx, ball) {
+  const { x, y, radius } = ball;
+  ctx.beginPath();
+  ctx.arc(x, y, radius, 0, Math.PI * 2);
+  ctx.fillStyle = '#f7fbff';
+  ctx.fill();
+  ctx.fillStyle = '#243e6d';
+  ctx.beginPath();
+  ctx.moveTo(x, y - 7);
+  ctx.lineTo(x + 6, y + 5);
+  ctx.lineTo(x, y + 3);
+  ctx.lineTo(x - 6, y + 5);
+  ctx.closePath();
+  ctx.fill();
+}
