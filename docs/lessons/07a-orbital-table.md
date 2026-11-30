@@ -37,4 +37,4 @@ The curve is sampled once into a list that stores distance along the track. The 
 
 ## Compact start and vertical drop
 
-Tap either flipper (or press a left or right arrow key) to launch the waiting ball. It starts below the gap between the center and right ports, with no horizontal velocity, so it falls straight until its first collision. A held flipper or repeating arrow key cannot start the next ball automatically: the round waits for a fresh press. After game over a new flipper press starts a fresh three-ball round. The top control is reserved for pause and resume.
+Tap either flipper (or press a left or right arrow key) to launch the waiting ball. It starts below the gap between the center and right ports, with no horizontal velocity, so the first drop clears every planet and reaches the right flipper. A held flipper or repeating arrow key cannot start the next ball automatically: the round waits for a fresh press. After game over a new flipper press starts a fresh three-ball round. The top control is reserved for pause and resume.

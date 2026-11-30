@@ -56,9 +56,9 @@ test('each of the three docks is reachable from the live launch with a timed fli
     restitution: 0.78,
   };
   const shots = [
-    { pressAt: 327, side: 1, target: 'Luna' },
-    { pressAt: 123, side: 0, target: 'Deep Space' },
-    { pressAt: 284, side: 1, target: 'Titan' },
+    { pressAt: 122, side: 1, target: 'Luna' },
+    { pressAt: 111, side: 1, target: 'Deep Space' },
+    { pressAt: 113, side: 1, target: 'Titan' },
   ];
   for (const { pressAt, side, target } of shots) {
     const ball = { ...orbitalLaunch };
@@ -79,15 +79,29 @@ test('each of the three docks is reachable from the live launch with a timed fli
   }
 });
 
-test('the launch starts between the center and right docks and falls vertically', () => {
+test('the launch drops straight to the right flipper without hitting a planet', () => {
   const [, center, right] = pads;
   assert(orbitalLaunch.x > center.x + center.width / 2);
   assert(orbitalLaunch.x < right.x - right.width / 2);
   assert(orbitalLaunch.y > right.entryY);
   const ball = { ...orbitalLaunch };
   const settings = { bounds: { left: 14, right: 286, top: 14, bottom: 486 }, gravity: 560, restitution: 0.78 };
-  stepBall(ball, dt, settings);
-  assert.equal(ball.x, orbitalLaunch.x);
-  assert.equal(ball.vx, 0);
-  assert(ball.y > orbitalLaunch.y && ball.vy > 0);
+  const rightFlipper = makeFlipper(232, -1);
+  const contacts = planets.map(() => ({ active: false }));
+  let reachedFlipper = false;
+  for (let tick = 0; tick < 180; tick++) {
+    stepBall(ball, dt, settings);
+    assert.equal(ball.x, orbitalLaunch.x);
+    assert.equal(ball.vx, 0);
+    assert(ball.y > orbitalLaunch.y && ball.vy > 0);
+    planets.forEach((planet, i) => {
+      assert.equal(resolveBumper(ball, planet, contacts[i]), null);
+    });
+    if (resolveFlipper(ball, rightFlipper)) {
+      reachedFlipper = true;
+      assert(ball.y > 400);
+      break;
+    }
+  }
+  assert.equal(reachedFlipper, true);
 });

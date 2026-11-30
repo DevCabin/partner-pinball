@@ -74,11 +74,11 @@ function playShot(pressAt, side, ticks) {
 }
 
 test('a timed live shot reaches the hole and ejects exactly once', () => {
-  assert.deepEqual(playShot(125, 0, 600), { catches: [166], ejections: [406], docks: [] });
+  assert.deepEqual(playShot(143, 0, 600), { catches: [188], ejections: [428], docks: [] });
 });
 
 test('all three live dock shots still work and do not bounce back into the same dock', () => {
-  for (const [pressAt, side, pad] of [[284, 1, 'Titan'], [327, 1, 'Luna'], [123, 0, 'Deep Space']]) {
+  for (const [pressAt, side, pad] of [[113, 1, 'Titan'], [122, 1, 'Luna'], [111, 1, 'Deep Space']]) {
     assert.deepEqual(playShot(pressAt, side, 1000), { catches: [], ejections: [], docks: [pad] });
   }
 });

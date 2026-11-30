@@ -55,14 +55,14 @@ test('a timed right-flipper stroke reaches the real ramp entrance', () => {
   };
   let entered = null;
   for (let tick = 0; tick < 500; tick++) {
-    flippers.forEach((flipper, i) => advanceFlipper(flipper, i === 1 && tick >= 243 && tick < 253, dt));
+    flippers.forEach((flipper, i) => advanceFlipper(flipper, i === 1 && tick >= 110 && tick < 120, dt));
     const previous = { x: ball.x, y: ball.y };
     stepBall(ball, dt, settings);
     planets.forEach((planet, i) => resolveBumper(ball, planet, contacts[i]));
     flippers.forEach(flipper => resolveFlipper(ball, flipper));
     if (enterRamp(ball, previous)) { entered = tick + 1; break; }
   }
-  assert.equal(entered, 263);
+  assert.equal(entered, 126);
 });
 
 
