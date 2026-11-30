@@ -91,6 +91,15 @@ function showTurnEvent(event) {
     case 'ufo-hit':
       status.textContent = `UFO destroyed: +${event.points}.`;
       break;
+    case 'ufo-boss-entered':
+      status.textContent = 'Red UFO incoming: two hits.';
+      break;
+    case 'ufo-boss-damaged':
+      status.textContent = 'Red UFO hit: one to go.';
+      break;
+    case 'ufo-boss-hit':
+      status.textContent = `Red UFO destroyed: +${event.points}.`;
+      break;
     case 'docked':
       status.textContent = `${event.name} dock: +${event.points}`;
   }

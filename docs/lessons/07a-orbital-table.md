@@ -51,8 +51,10 @@ Before this feature, the simulation tracked one ball. Now each entry in the turn
 
 The release goes from locked to armed to released, never backward during a turn. A fourth catch still deducts points but can't spawn a third ball. A drain removes just that ball from the list. Only an empty list uses up one of the three turns. The hole ejects a little more gently so the ball returns to a flipper and a repeat catch is possible with another shot.
 
-## UFO flyby
+## UFO waves
 
-The faint dashed line is a flight path, not a rail the ball rolls on. Keep a single turn alive for more than ten seconds of unpaused play and one UFO enters from the left. It crosses slowly along the route. A direct hit destroys it, awards 500 points once, and leaves the ball in play. A missed UFO leaves at the right wall and does not come back until a later turn.
+The faint dashed line is a flight path, not a rail. The first UFO arrives after ten seconds of unpaused turn time. After a ship flies off or finishes exploding, a fresh ten-second wait begins. Three regular UFOs are followed by a larger red one, then the wave starts again. A new turn starts from the first regular ship.
 
-The ramp and UFO now share the same distance-along-a-curve helper. The turn has its own UFO clock and states: waiting, flying, exploding, and spent. Only balls in ordinary play can hit it; a ball on the ramp, in a dock, or in the black hole is on a different layer of the game. Pause stops the UFO clock and motion. Reduced-motion settings use a fading glow instead of expanding debris.
+The ramp and UFO use the same distance-along-a-curve helper. In `ufo.js`, the waits, flights, and explosions are separate states. That is why the next ten seconds do not begin while the current ship is still visible. The pause system freezes all three states.
+
+Regular UFOs pay 500 on the first hit. The red UFO keeps a count of two hits and has two visible lamps. On the first hit a lamp goes out, but the score does not change. The collision code stores the ball objects currently touching it in a set. A ball still overlapping on the next frame is the same contact; if it separates and returns, or another ball hits, that is a new one. The second hit destroys the red ship and pays 750 once. Balls on the ramp, in a dock, or in the black hole can't hit the UFO.

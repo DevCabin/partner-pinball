@@ -11,7 +11,7 @@ test('the flight route reaches both walls and goes around each planet', () => {
   assert.equal(ufoPath[0].x, 14);
   assert.equal(ufoPath.at(-1).x, 286);
   for (const planet of planets) {
-    assert(ufoPath.every(p => Math.hypot(p.x - planet.x, p.y - planet.y) > planet.radius + ufoRules.halfWidth));
+    assert(ufoPath.every(p => Math.hypot(p.x - planet.x, p.y - planet.y) > planet.radius + ufoRules.regular.halfWidth));
   }
 });
 
@@ -26,26 +26,67 @@ test('the UFO spawns only after ten active seconds, then moves left to right', (
   assert.equal(ufo.distance, 37);
 });
 
-test('an impact pays 500 exactly once, even if both balls hit the same target', () => {
+test('a destroyed regular pays 500 once and starts the wait only after the explosion ends', () => {
   const ufo = createUfo();
   assert.equal(stepUfo(ufo, [], 10.1).type, 'ufo-entered');
   const ball = { x: ufo.x, y: ufo.y, radius: 9 };
   assert.deepEqual(stepUfo(ufo, [ball, { ...ball }], dt), { type: 'ufo-hit', points: 500 });
   assert.equal(ufo.phase, 'exploding');
   assert.equal(stepUfo(ufo, [ball], dt), null);
+  assert.equal(ufo.age, 10.1);
   assert.equal(stepUfo(ufo, [ball], 1), null);
-  assert.equal(ufo.phase, 'spent');
-  assert.equal(stepUfo(ufo, [ball], 20), null);
+  assert.equal(ufo.phase, 'waiting');
+  assert.equal(ufo.age, 0);
+  assert.equal(stepUfo(ufo, [], 10), null);
+  assert.equal(stepUfo(ufo, [], dt).type, 'ufo-entered');
 });
 
-test('a missed UFO exits quietly and never respawns within the turn', () => {
+test('three cleared regular UFOs advance to the red boss; after it leaves, the wave restarts', () => {
   const ufo = createUfo();
+  for (let i = 0; i < 3; i++) {
+    assert.equal(stepUfo(ufo, [], 10), null);
+    assert.equal(stepUfo(ufo, [], dt).type, 'ufo-entered');
+    assert.equal(ufo.kind, 'regular');
+    if (i === 1) {
+      assert.equal(stepUfo(ufo, [{ x: ufo.x, y: ufo.y, radius: 9 }], dt).points, 500);
+      stepUfo(ufo, [], ufoRules.explosionSeconds);
+    } else {
+      stepUfo(ufo, [], 15);
+      assert.equal(ufo.x, 286);
+    }
+    assert.equal(ufo.phase, 'waiting');
+    assert.equal(ufo.age, 0);
+    assert.equal(ufo.wave, i + 1);
+  }
+  assert.equal(stepUfo(ufo, [], 10), null);
+  assert.equal(stepUfo(ufo, [], dt).type, 'ufo-boss-entered');
+  assert.equal(ufo.hitsLeft, 2);
+  assert(ufoRules.boss.halfWidth > ufoRules.regular.halfWidth);
+  stepUfo(ufo, [], 15);
+  assert.equal(ufo.wave, 0);
   assert.equal(stepUfo(ufo, [], 10.1).type, 'ufo-entered');
-  assert.equal(stepUfo(ufo, [], 15), null);
-  assert.equal(ufo.x, 286);
-  assert.equal(ufo.phase, 'spent');
-  assert.equal(stepUfo(ufo, [], 20), null);
-  assert.equal(createOrbitalTurn().ufo.phase, 'waiting');
+  assert.equal(createOrbitalTurn().ufo.wave, 0);
+});
+
+test('red UFO needs a second contact, not a second frame, and pays 750 only when destroyed', () => {
+  const ufo = createUfo();
+  ufo.wave = 3;
+  stepUfo(ufo, [], 10.1);
+  const ball = { x: ufo.x, y: ufo.y, radius: 9 };
+  assert.deepEqual(stepUfo(ufo, [ball], dt), { type: 'ufo-boss-damaged' });
+  assert.equal(ufo.hitsLeft, 1);
+  for (let i = 0; i < 15; i++) {
+    Object.assign(ball, { x: ufo.x, y: ufo.y });
+    assert.equal(stepUfo(ufo, [ball], dt), null);
+    assert.equal(ufo.hitsLeft, 1);
+  }
+  stepUfo(ufo, [], dt);
+  Object.assign(ball, { x: ufo.x, y: ufo.y });
+  assert.deepEqual(stepUfo(ufo, [ball], dt), { type: 'ufo-boss-hit', points: 750 });
+  assert.equal(stepUfo(ufo, [ball], dt), null);
+  assert.equal(ufo.phase, 'exploding');
+  stepUfo(ufo, [], 1);
+  assert.equal(ufo.wave, 0);
 });
 
 test('a timed flipper shot really can hit the UFO in a long turn', () => {

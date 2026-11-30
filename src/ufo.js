@@ -9,51 +9,81 @@ export const ufoPath = makeTrack([
 export const ufoRules = {
   spawnAfter: 10,
   speed: 37,
-  points: 500,
-  halfWidth: 14,
-  halfHeight: 8,
+  regularBeforeBoss: 3,
   explosionSeconds: 0.42,
+  regular: { hits: 1, points: 500, halfWidth: 14, halfHeight: 8 },
+  boss: { hits: 2, points: 750, halfWidth: 20, halfHeight: 11 },
 };
 
+const start = ufoPath[0];
 const flightLength = ufoPath.at(-1).distance;
 
 export function createUfo() {
-  return { age: 0, phase: 'waiting', distance: 0, x: ufoPath[0].x, y: ufoPath[0].y, burst: 0 };
+  return {
+    phase: 'waiting', age: 0, wave: 0, kind: 'regular', hitsLeft: 1,
+    distance: 0, x: start.x, y: start.y, burst: 0, damageTime: 0, contacts: new Set(),
+  };
 }
 
-function overlaps(ball, ufo) {
-  const x = (ball.x - ufo.x) / (ufoRules.halfWidth + ball.radius);
-  const y = (ball.y - ufo.y) / (ufoRules.halfHeight + ball.radius);
+function waitForNext(ufo) {
+  ufo.phase = 'waiting';
+  ufo.age = 0;
+  ufo.wave = (ufo.wave + 1) % (ufoRules.regularBeforeBoss + 1);
+  ufo.contacts.clear();
+}
+
+function overlaps(ball, ufo, profile) {
+  const x = (ball.x - ufo.x) / (profile.halfWidth + ball.radius);
+  const y = (ball.y - ufo.y) / (profile.halfHeight + ball.radius);
   return x * x + y * y <= 1;
 }
 
 export function stepUfo(ufo, balls, dt) {
-  if (ufo.phase === 'spent') return null;
   if (ufo.phase === 'exploding') {
     ufo.burst = Math.max(0, ufo.burst - dt);
-    if (ufo.burst === 0) ufo.phase = 'spent';
+    if (ufo.burst === 0) waitForNext(ufo);
     return null;
   }
 
   if (ufo.phase === 'waiting') {
     ufo.age += dt;
     if (ufo.age <= ufoRules.spawnAfter + 1e-9) return null;
+    ufo.kind = ufo.wave === ufoRules.regularBeforeBoss ? 'boss' : 'regular';
+    ufo.hitsLeft = ufoRules[ufo.kind].hits;
+    ufo.damageTime = 0;
+    ufo.distance = 0;
+    ufo.x = start.x;
+    ufo.y = start.y;
     ufo.phase = 'flying';
-    return { type: 'ufo-entered' };
+    return { type: ufo.kind === 'boss' ? 'ufo-boss-entered' : 'ufo-entered' };
   }
 
+  const profile = ufoRules[ufo.kind];
+  ufo.damageTime = Math.max(0, ufo.damageTime - dt);
   ufo.distance = Math.min(flightLength, ufo.distance + ufoRules.speed * dt);
   const point = pointAtDistance(ufoPath, ufo.distance);
   ufo.x = point.x;
   ufo.y = point.y;
 
-  if (balls.some(ball => overlaps(ball, ufo))) {
-    ufo.phase = 'exploding';
-    ufo.burst = ufoRules.explosionSeconds;
-    return { type: 'ufo-hit', points: ufoRules.points };
+  const contacts = new Set(balls.filter(ball => overlaps(ball, ufo, profile)));
+  let newHits = 0;
+  for (const ball of contacts) {
+    if (!ufo.contacts.has(ball)) newHits++;
+  }
+  ufo.contacts = contacts;
+
+  if (newHits) {
+    ufo.hitsLeft = Math.max(0, ufo.hitsLeft - newHits);
+    if (ufo.hitsLeft === 0) {
+      ufo.phase = 'exploding';
+      ufo.burst = ufoRules.explosionSeconds;
+      return { type: ufo.kind === 'boss' ? 'ufo-boss-hit' : 'ufo-hit', points: profile.points };
+    }
+    ufo.damageTime = 0.16;
+    if (ufo.distance < flightLength) return { type: 'ufo-boss-damaged' };
   }
 
-  if (ufo.distance >= flightLength) ufo.phase = 'spent';
+  if (ufo.distance >= flightLength) waitForNext(ufo);
   return null;
 }
 
@@ -72,19 +102,22 @@ export function drawUfoPath(ctx) {
 export function drawUfo(ctx, ufo, reducedMotion) {
   if (ufo.phase !== 'flying' && ufo.phase !== 'exploding') return;
   const { x, y } = ufo;
+  const boss = ufo.kind === 'boss';
+  const width = ufoRules[ufo.kind].halfWidth;
+  const scale = width / ufoRules.regular.halfWidth;
   ctx.save();
   if (ufo.phase === 'exploding') {
     const remaining = ufo.burst / ufoRules.explosionSeconds;
-    const radius = reducedMotion ? 12 : 8 + (1 - remaining) * 23;
+    const radius = (reducedMotion ? 12 : 8 + (1 - remaining) * 23) * scale;
     ctx.globalAlpha = remaining;
-    ctx.strokeStyle = '#fff19d';
+    ctx.strokeStyle = boss ? '#ff9a8c' : '#fff19d';
     ctx.lineWidth = 2;
     ctx.beginPath();
     ctx.arc(x, y, radius, 0, Math.PI * 2);
     ctx.stroke();
 
     if (!reducedMotion) {
-      ctx.fillStyle = '#83f6e9';
+      ctx.fillStyle = boss ? '#ff6765' : '#83f6e9';
       for (let i = 0; i < 8; i++) {
         const angle = i * Math.PI / 4;
         const px = x + Math.cos(angle) * (radius + 4);
@@ -94,23 +127,25 @@ export function drawUfo(ctx, ufo, reducedMotion) {
     }
   } else {
     ctx.beginPath();
-    ctx.ellipse(x, y - 3, 7, 6, 0, 0, 2 * Math.PI);
-    ctx.fillStyle = '#a8fbf3';
+    ctx.ellipse(x, y - 3 * scale, 7 * scale, 6 * scale, 0, 0, 2 * Math.PI);
+    ctx.fillStyle = boss ? '#ffc2ca' : '#a8fbf3';
     ctx.fill();
-    ctx.strokeStyle = '#163748';
+    ctx.strokeStyle = boss ? '#692c45' : '#163748';
     ctx.lineWidth = 1.4;
     ctx.stroke();
 
     ctx.beginPath();
-    ctx.ellipse(x, y + 1, ufoRules.halfWidth, 4.5, 0, 0, 2 * Math.PI);
-    ctx.fillStyle = '#5479a6';
+    ctx.ellipse(x, y + 1, width, 4.5 * scale, 0, 0, 2 * Math.PI);
+    ctx.fillStyle = boss ? (ufo.damageTime > 0 ? '#ef6979' : '#bf3049') : '#5479a6';
     ctx.fill();
-    ctx.strokeStyle = '#c0efff';
+    ctx.strokeStyle = boss ? '#ffadb9' : '#c0efff';
     ctx.stroke();
-    ctx.fillStyle = '#ffe88e';
-    for (const offset of [-7, 0, 7]) {
+
+    const lamps = boss ? [-6, 6] : [-7, 0, 7];
+    for (const [i, offset] of lamps.entries()) {
+      ctx.fillStyle = boss && i >= ufo.hitsLeft ? '#713349' : '#ffe88e';
       ctx.beginPath();
-      ctx.arc(x + offset, y + 1, 1.35, 0, 2 * Math.PI);
+      ctx.arc(x + offset, y + 1, boss ? 1.9 : 1.35, 0, 2 * Math.PI);
       ctx.fill();
     }
   }
