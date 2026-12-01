@@ -20,3 +20,16 @@ The UI shows an explicit message if storage is not configured. This is a typical
 - **`match.js`:** Still owns the existing turn order and scoreboard rules. Each phone runs the game locally only when it is that player's turn.
 
 Rooms are intended for friends who share their code. The server verifies the seat, turn number, and score format, not the physics on the other person's phone. Waiting rooms expire in 15 minutes; active games expire after two hours without an accepted turn; finished results are retained for 15 minutes. Use End game for immediate cleanup rather than waiting.
+
+## Field lesson: Rematch without re-entering the code
+
+After a match, both phones show the result and a **Rematch** button. One tap records an agreement; it does not clear the scores. The other player sees the request. When they agree too, both players start at zero with the previous second player going first. The person waiting on a decision can still choose **Back to solo**, which closes the shared session.
+
+1. **Separate the room from the match.** The room ID and two seat credentials stay the same. A new match increments `matchNumber`, flips `firstSeat`, clears `turns`, and resets the votes. The second game starts with the guest, the third with the host. An old room without these fields defaults to match one.
+2. **Make agreement atomic.** `voteRematch` records at most one vote per seat. The API reads and writes it inside the same Postgres transaction and per-code lock used for joining and scoring. If the phones tap together, one transaction records the first vote and the next transaction sees both and starts the game once.
+3. **Treat retries and delayed messages differently.** A retried vote for a previous match returns the current room without voting again. Every posted score includes its match number: a late turn-one score from an old game must not become turn one of the new game. The client also uses the match number to reset the local board even though the room ID has not changed.
+4. **Don't steal the code back.** Finishing the first game still frees the four letters. Rematches use the original private session ID and seat credentials, so another pair using the same four letters has a separate room. No database migration or new environment variable is needed.
+
+**Try it on two phones:** Finish six alternating turns. Tap Rematch on one phone and check that the final score stays put. Refresh that phone and check that its vote remains. Tap Rematch on the other phone, check for 0–0, and verify that only the previous second player can launch. To test declining, choose Back to solo instead of accepting; the waiting phone should return to solo on its next sync.
+
+**Debugging exercise:** If a developer only validates the seat and turn number, can a delayed score be accepted after a rematch? Find the match-number check in `server/rooms.js` and explain why it happens before the turn is recorded.

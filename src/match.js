@@ -15,8 +15,13 @@ function seatOf(room, playerId) {
   return null;
 }
 
-function seatForTurn(number) {
-  return number % 2 === 1 ? 'host' : 'guest';
+const otherSeat = seat => seat === 'host' ? 'guest' : 'host';
+
+export const matchNumberOf = room => room.matchNumber ?? 1;
+
+function seatForTurn(room, number) {
+  const first = room.firstSeat ?? 'host';
+  return number % 2 === 1 ? first : otherSeat(first);
 }
 
 function fail(error) {
@@ -62,11 +67,37 @@ export function submitTurn(room, { playerId, turnNumber, score }) {
   if (room.phase === 'waiting') return fail('WAITING_FOR_PLAYER');
   if (room.phase === 'finished') return fail('ROOM_FINISHED');
   if (turnNumber !== room.turns.length + 1) return fail('WRONG_TURN_NUMBER');
-  if (seat !== seatForTurn(turnNumber)) return fail('OUT_OF_TURN');
+  if (seat !== seatForTurn(room, turnNumber)) return fail('OUT_OF_TURN');
 
   const turns = [...room.turns, { number: turnNumber, seat, score: score === 0 ? 0 : score }];
   const phase = turns.length === turnLimit ? 'finished' : 'playing';
   return { ok: true, room: { ...room, phase, turns }, replayed: false };
+}
+
+export function voteRematch(room, { playerId, matchNumber }) {
+  const seat = seatOf(room, playerId);
+  if (!seat) return fail('INVALID_PLAYER');
+  if (!Number.isSafeInteger(matchNumber) || matchNumber < 1) return fail('INVALID_MATCH');
+  const current = matchNumberOf(room);
+  // A retried vote after restart observes the new match without voting again.
+  if (matchNumber < current) return { ok: true, room };
+  if (matchNumber !== current) return fail('STALE_MATCH');
+  if (room.phase !== 'finished') return fail('REMATCH_NOT_READY');
+
+  const votes = room.rematchVotes ?? { host: false, guest: false };
+  if (votes[seat]) return { ok: true, room };
+  if (!votes[otherSeat(seat)]) {
+    return { ok: true, room: { ...room, rematchVotes: { ...votes, [seat]: true } } };
+  }
+
+  return {
+    ok: true,
+    room: {
+      ...room, phase: 'playing', matchNumber: current + 1,
+      firstSeat: otherSeat(room.firstSeat ?? 'host'), turns: [],
+      rematchVotes: { host: false, guest: false },
+    },
+  };
 }
 
 export function roomSnapshot(room) {
@@ -77,12 +108,16 @@ export function roomSnapshot(room) {
     played[turn.seat]++;
   }
   const number = room.turns.length + 1;
-  const nextTurn = room.phase === 'playing' ? { number, seat: seatForTurn(number) } : null;
+  const nextTurn = room.phase === 'playing' ? { number, seat: seatForTurn(room, number) } : null;
   let winner = null;
   if (room.phase === 'finished') {
     if (totals.host === totals.guest) winner = 'tie';
     else winner = totals.host > totals.guest ? 'host' : 'guest';
   }
   // The other player's private identity is not part of the shared scoreboard.
-  return { code: room.code, phase: room.phase, totals, played, nextTurn, winner };
+  return {
+    code: room.code, phase: room.phase, totals, played, nextTurn, winner,
+    matchNumber: matchNumberOf(room),
+    rematchVotes: room.rematchVotes ?? { host: false, guest: false },
+  };
 }

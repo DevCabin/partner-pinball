@@ -71,3 +71,47 @@ test('accepts the Vercel Storage prefix and still accepts the standard variables
   assert.equal(readRoomDatabaseUrl({ DATABASE_URL: ' ', POSTGRES_URL: 'postgres-example' }), 'postgres-example');
   assert.equal(readRoomDatabaseUrl({}), undefined);
 });
+
+test('simultaneous rematches reset exactly once without taking a reused code or accepting old scores', async () => {
+  const code = 'LOOP';
+  const host = randomUUID(), guest = randomUUID(), newHost = randomUUID();
+  const { body: { sessionId } } = await call('enter', code, host);
+  await call('enter', code, guest);
+  for (let i = 1; i <= 6; i++) {
+    assert.equal((await call('submit', code, i % 2 ? host : guest, { sessionId, turnNumber: i, score: i })).status, 200);
+  }
+  const { body: { sessionId: otherId } } = await call('enter', code, newHost);
+  const matchNumber = 1;
+  const match = { sessionId, matchNumber };
+  assert.equal((await call('rematch', code, newHost, match)).status, 403);
+  const [a,b] = await Promise.all([
+    call('rematch', code, host, match), call('rematch', code, guest, match),
+  ]);
+  assert.deepEqual([a.body.room.matchNumber, b.body.room.matchNumber].sort(), [1, 2]);
+  assert.equal((await call('rematch', code, host, match)).body.room.matchNumber, 2);
+  assert.equal((await call('submit', code, guest, { ...match, turnNumber: 1, score: 700 })).body.error, 'STALE_MATCH');
+  assert.equal((await call('submit', code, guest, { sessionId, turnNumber: 1, score: 700 })).body.error, 'STALE_MATCH');
+  const turn = await call('submit', code, guest, { ...match, matchNumber: 2, turnNumber: 1, score: 25 });
+  assert.deepEqual(turn.body.room.totals, { host: 0, guest: 25 });
+  assert.equal(turn.body.room.nextTurn.seat, 'host');
+  assert.equal((await call('enter', code, newHost)).body.sessionId, otherId);
+
+  assert.equal((await call('end', code, host, { sessionId })).status, 200);
+  assert.equal((await call('sync', code, guest, { sessionId })).body.error, 'ROOM_ENDED');
+  assert.equal((await call('sync', code, newHost, { sessionId: otherId })).status, 200);
+});
+
+test('leaving while only one player voted clears the finished session for both', async () => {
+  const code = 'EXIT';
+  const host = randomUUID(), guest = randomUUID();
+  const { body: { sessionId } } = await call('enter', code, host);
+  await call('enter', code, guest);
+  for (let i = 1; i <= 6; i++) {
+    await call('submit', code, i % 2 ? host : guest, { sessionId, turnNumber: i, score: 0 });
+  }
+  const vote = await call('rematch', code, host, { sessionId, matchNumber: 1 });
+  assert.equal(vote.body.room.phase, 'finished');
+  assert.equal(vote.body.room.rematchVotes.host, true);
+  assert.equal((await call('end', code, guest, { sessionId })).status, 200);
+  assert.equal((await call('sync', code, host, { sessionId })).body.error, 'ROOM_ENDED');
+});

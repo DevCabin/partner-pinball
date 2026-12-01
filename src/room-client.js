@@ -7,7 +7,9 @@ const messages = {
   ROOM_FULL: 'That code already has two players.',
   ROOMS_NOT_CONFIGURED: 'Online rooms need a database connection. Solo play still works.',
   ROOMS_UNAVAILABLE: 'Online rooms are temporarily unavailable.',
-  ROOM_ENDED: 'Session ended. The code is free.',
+  ROOM_ENDED: 'Session ended.',
+  STALE_MATCH: 'The match changed. Syncing the room…',
+  REMATCH_NOT_READY: 'Finish this match before asking for a rematch.',
   NOT_A_PLAYER: 'This device no longer has a seat.',
 };
 
@@ -50,6 +52,7 @@ export function bindRoomClient({ canEnter, onChange }) {
   const summary = document.querySelector('#room-summary');
   const message = document.querySelector('#room-message');
   const end = document.querySelector('#room-end');
+  const rematch = document.querySelector('#room-rematch');
   const machine = panel.closest('.machine');
   let grant = readGrant();
   let session = null;
@@ -57,6 +60,7 @@ export function bindRoomClient({ canEnter, onChange }) {
   let busy = false;
   let syncing = false;
   let endQueued = false;
+  let rematchQueued = null;
   let notice = '';
 
   function render() {
@@ -66,17 +70,26 @@ export function bindRoomClient({ canEnter, onChange }) {
     roomInfo.hidden = !grant;
     field.disabled = busy;
     submit.disabled = busy;
-    end.setAttribute('aria-disabled', String(busy));
+    const finished = session?.room.phase === 'finished';
+    const voted = finished && session.room.rematchVotes?.[session.seat];
+    rematch.hidden = !finished;
+    rematch.setAttribute('aria-disabled', String(Boolean(voted || rematchQueued !== null || (busy && !syncing))));
     end.textContent = session?.room.phase === 'finished' ? 'Back to solo' : 'End game';
     summary.textContent = grant ? `Room ${grant.code}` : '';
     let detail = notice;
-    if (session && !notice) {
+    if (session && (!notice || finished)) {
       const { seat, room } = session;
       const { host, guest } = room.totals;
       if (room.phase === 'waiting') detail = 'Waiting for player 2.';
       else if (room.phase === 'finished') {
         detail = room.winner === 'tie' ? 'Tie game.' : room.winner === seat ? 'You win.' : 'Other player wins.';
         detail += ` · ${host}–${guest}`;
+        if (notice) detail += ` · ${notice}`;
+        else if (voted) detail += ' · Waiting for your partner.';
+        else if (rematchQueued !== null) detail += ' · Sending rematch request…';
+        else if (room.rematchVotes?.host || room.rematchVotes?.guest) {
+          detail += ' · Your partner wants a rematch.';
+        }
       } else {
         const round = Math.ceil(room.nextTurn.number / 2);
         const whose = room.nextTurn.seat === seat ? 'Your turn' : 'Other player’s turn';
@@ -96,6 +109,7 @@ export function bindRoomClient({ canEnter, onChange }) {
   function clear(text) {
     grant = null;
     session = null;
+    rematchQueued = null;
     notice = text;
     saveGrant(null);
     changed();
@@ -122,7 +136,7 @@ export function bindRoomClient({ canEnter, onChange }) {
     } catch (error) {
       if (error.code === 'ROOM_ENDED' || error.code === 'NOT_A_PLAYER') clear(error.message);
       else {
-        if (pending && ['OUT_OF_TURN', 'TURN_ALREADY_RECORDED', 'WRONG_TURN_NUMBER'].includes(error.code)) {
+        if (pending && ['OUT_OF_TURN', 'TURN_ALREADY_RECORDED', 'WRONG_TURN_NUMBER', 'STALE_MATCH'].includes(error.code)) {
           delete grant.pending;
           saveGrant(grant);
         }
@@ -132,10 +146,7 @@ export function bindRoomClient({ canEnter, onChange }) {
       busy = false;
       syncing = false;
       render();
-      if (endQueued) {
-        endQueued = false;
-        void endSession();
-      }
+      flushActions();
     }
   }
 
@@ -166,27 +177,67 @@ export function bindRoomClient({ canEnter, onChange }) {
     }
   });
 
+  function flushActions() {
+    if (endQueued) {
+      endQueued = false;
+      rematchQueued = null;
+      void endSession();
+    } else if (rematchQueued !== null) {
+      const matchNumber = rematchQueued;
+      rematchQueued = null;
+      void requestRematch(matchNumber);
+    }
+  }
+
+  async function requestRematch(matchNumber) {
+    if (!grant || session?.room.phase !== 'finished' || session.room.matchNumber !== matchNumber ||
+        session.room.rematchVotes?.[session.seat]) return;
+    if (busy) {
+      if (syncing) rematchQueued = matchNumber;
+      render();
+      return;
+    }
+    busy = true;
+    notice = 'Sending rematch request…';
+    render();
+    try {
+      session = await send({ action: 'rematch', code: grant.code, token: grant.token,
+        sessionId: grant.sessionId, matchNumber });
+      notice = '';
+      changed();
+    } catch (error) {
+      if (error.code === 'ROOM_ENDED' || error.code === 'NOT_A_PLAYER') clear(error.message);
+      else notice = error.code ? error.message : 'Could not request a rematch. Try again.';
+    } finally {
+      busy = false;
+      render();
+      flushActions();
+    }
+  }
+
+  rematch.addEventListener('click', () => {
+    if (rematch.getAttribute('aria-disabled') !== 'true') void requestRematch(session?.room.matchNumber);
+  });
+
   async function endSession() {
     if (!grant) return;
     if (busy) {
-      if (syncing) endQueued = true;
+      endQueued = true;
       return;
     }
-    if (session?.room.phase === 'finished') {
-      clear('Back in solo mode.');
-      return;
-    }
+    const finished = session?.room.phase === 'finished';
     busy = true;
     render();
     try {
       await send({ action: 'end', code: grant.code, token: grant.token, sessionId: grant.sessionId });
-      clear('Session ended. The code is free.');
+      clear(finished ? 'Back in solo mode.' : 'Session ended.');
     } catch (error) {
       if (error.code === 'ROOM_ENDED') clear(error.message);
       else notice = error.code ? error.message : 'Could not end the session. Try again.';
     } finally {
       busy = false;
       render();
+      flushActions();
     }
   }
   end.addEventListener('click', () => void endSession());
@@ -201,7 +252,7 @@ export function bindRoomClient({ canEnter, onChange }) {
     },
     finishTurn(turnNumber, score) {
       if (!grant || grant.pending) return;
-      grant.pending = { turnNumber, score };
+      grant.pending = { turnNumber, score, matchNumber: session?.room.matchNumber };
       saveGrant(grant);
       notice = 'Sending turn score…';
       render();

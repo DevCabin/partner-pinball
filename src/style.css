@@ -188,3 +188,17 @@ button:focus-visible {
   color: #c1dcf0;
   font-size: 0.85rem;
 }
+
+#room-info,
+.room-actions {
+  flex-wrap: wrap;
+}
+
+.room-actions {
+  display: flex;
+  gap: 0.35rem;
+}
+
+#room-rematch[aria-disabled='true'] {
+  opacity: 0.7;
+}

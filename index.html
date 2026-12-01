@@ -33,7 +33,10 @@
         </form>
         <div id="room-info" hidden>
           <strong id="room-summary"></strong>
-          <button id="room-end" type="button">End game</button>
+          <div class="room-actions">
+            <button id="room-rematch" type="button" hidden>Rematch</button>
+            <button id="room-end" type="button">End game</button>
+          </div>
         </div>
         <p id="room-message" aria-live="polite" hidden></p>
       </section>

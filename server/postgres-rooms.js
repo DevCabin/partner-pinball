@@ -1,3 +1,5 @@
+import { matchNumberOf } from '../src/match.js';
+
 export function readRoomDatabaseUrl(env) {
   return env.DATABASE_URL?.trim() || env.STORAGE_DATABASE_URL?.trim() || env.POSTGRES_URL?.trim();
 }
@@ -69,12 +71,15 @@ export function makePostgresStore(pool) {
             return decode(result.rows[0]);
           },
           async save({ id, room, expiresAt }) {
+            // After match one, the original pair already has session credentials.
+            // Never take the released four-letter code back from a new room.
+            const active = room.phase !== 'finished' && matchNumberOf(room) === 1;
             await db.query(`
               INSERT INTO ${table} (id, code, state, active, expires_at)
               VALUES ($1, $2, $3, $4, $5)
               ON CONFLICT (id) DO UPDATE
               SET state = EXCLUDED.state, active = EXCLUDED.active, expires_at = EXCLUDED.expires_at
-            `, [id, code, JSON.stringify(room), room.phase !== 'finished', new Date(expiresAt)]);
+            `, [id, code, JSON.stringify(room), active, new Date(expiresAt)]);
           },
           async remove(id) {
             await db.query(`DELETE FROM ${table} WHERE code = $1 AND id = $2`, [code, id]);

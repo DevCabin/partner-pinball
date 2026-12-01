@@ -26,6 +26,7 @@ let turn = createOrbitalTurn();
 let game = createGame();
 let roomId = null;
 let roomPhaseKey = '';
+let roomMatchNumber = null;
 let localTurnNumber = null;
 const roomClient = bindRoomClient({
   canEnter: () => game.phase === 'ready' || game.phase === 'game-over',
@@ -266,9 +267,11 @@ function canLaunchRoomTurn() {
 function syncRoom({ grant, session }) {
   const id = grant?.sessionId ?? null;
   const next = session?.room.nextTurn;
-  const key = `${id}:${session?.room.phase}:${next?.number}`;
-  if (roomId !== id) {
+  const matchNumber = session?.room.matchNumber ?? null;
+  const key = `${id}:${matchNumber}:${session?.room.phase}:${next?.number}`;
+  if (roomId !== id || roomMatchNumber !== matchNumber) {
     roomId = id;
+    roomMatchNumber = matchNumber;
     localTurnNumber = null;
     resetLocalGame(id ? 1 : 3);
   }

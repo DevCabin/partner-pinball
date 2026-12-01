@@ -1,10 +1,10 @@
 import { createHash, randomUUID } from 'node:crypto';
-import { createRoom, joinRoom, roomSnapshot, submitTurn } from '../src/match.js';
+import { createRoom, joinRoom, matchNumberOf, roomSnapshot, submitTurn, voteRematch } from '../src/match.js';
 import { normalizeRoomCode } from '../src/room-code.js';
 
 const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const ttl = { waiting: 15 * 60_000, playing: 2 * 60 * 60_000, finished: 15 * 60_000 };
-const actions = new Set(['enter', 'sync', 'submit', 'end']);
+const actions = new Set(['enter', 'sync', 'submit', 'end', 'rematch']);
 const fail = (status, error) => ({ status, body: { error } });
 
 function present(row, playerId, replayed = false) {
@@ -54,6 +54,20 @@ export async function handleRoomRequest(store, request, now = Date.now()) {
       return { status: 200, body: { ended: true } };
     }
 
+    if (action === 'rematch') {
+      const result = voteRematch(row.room, { playerId, matchNumber: request.matchNumber });
+      if (!result.ok) return fail(409, result.error);
+      if (result.room !== row.room) {
+        row.room = result.room;
+        if (row.room.phase === 'playing') row.expiresAt = now + ttl.playing;
+        await tx.save(row);
+      }
+      return present(row, playerId);
+    }
+
+    // Older tabs omitted the match number before Rematch existed.
+    const matchNumber = request.matchNumber === undefined ? 1 : request.matchNumber;
+    if (matchNumber !== matchNumberOf(row.room)) return fail(409, 'STALE_MATCH');
     const result = submitTurn(row.room, { playerId, turnNumber: request.turnNumber, score: request.score });
     if (!result.ok) return fail(409, result.error);
     if (!result.replayed) {
