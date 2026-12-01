@@ -1,5 +1,5 @@
-export function createGame() {
-  return { phase: 'ready', ballsLeft: 3, score: 0 };
+export function createGame(ballsLeft = 3) {
+  return { phase: 'ready', ballsLeft, score: 0 };
 }
 
 export function launchBall(game) {

@@ -34,6 +34,7 @@ export function bindFlipperInput(buttons, onPress) {
 
   window.addEventListener('keydown', event => {
     if (event.altKey || event.ctrlKey || event.metaKey) return;
+    if (event.target?.matches?.('input, textarea, select, [contenteditable]')) return;
     let side = event.code === 'ArrowLeft' ? 'left' : event.code === 'ArrowRight' ? 'right' : null;
     if (event.code === 'Space' || event.code === 'Enter') {
       side = sides.find(candidate => buttons[candidate] === event.target);

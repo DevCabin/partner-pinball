@@ -23,7 +23,7 @@ On a trusted shared Wi-Fi network, run `npm run dev -- --host 0.0.0.0` and open 
 
 1. In Vercel, create a project and import `DevCabin/partner-pinball` from GitHub. Use the repository root, with `main` as the production branch.
 2. Keep the Vite preset. The checked-in `vercel.json` runs `npm ci`, builds with `npm run build`, and serves `dist`. Vercel uses the supported Node 24.x runtime; the local setup pins the patch version for reproducibility.
-3. Deploy and open the resulting HTTPS URL. This checkpoint needs no environment variables or database. Confirm that the three planets, numbered docks, ramp lights, and launch from either flipper appear at a phone width.
+3. Deploy and open the resulting HTTPS URL. Solo needs no environment variables. Two-player rooms need the [Postgres connection](docs/lessons/09-join-by-code.md#deploy-the-room-service). Confirm that the three planets, numbered docks, ramp lights, and launch from either flipper appear at a phone width.
 
 After GitHub is connected to the project, use Vercel previews to check lesson branches before merging. Later, the same project can serve Vercel Functions under `/api` and store room state in a managed database. Keep future database credentials server-side and separate between Preview and Production. See [Vite on Vercel](https://vercel.com/docs/frameworks/frontend/vite).
 
@@ -44,4 +44,4 @@ Run `npm test` to check physics, flipper geometry, and solo game rules without a
 
 See the [build and course plan](docs/build-plan.md). The [Lesson 2 notes](docs/lessons/02-animation-and-time.md) cover the clock, and the [Lesson 3 notes](docs/lessons/03-gravity-and-walls.md) explain gravity and wall bounces. The [Lesson 4 notes](docs/lessons/04-bumpers-and-scoring.md) cover contact and scoring. The [Lesson 5 notes](docs/lessons/05-mobile-flippers.md) cover touch input and moving flipper collisions. The [Lesson 6 notes](docs/lessons/06-launch-drain-restart.md) explain the three-ball loop. The [Lesson 7 notes](docs/lessons/07-solo-mobile-polish.md) cover focus, pause, and phone testing. The [Orbital Table notes](docs/lessons/07a-orbital-table.md) explain planet hitboxes and docking bonuses.
 
-The [two-player rules lesson](docs/lessons/08-two-player-match-rules.md) covers room codes, turn order, and the scoreboard model. The live table is still solo; cross-device rooms are the next phase.
+The [two-player rules lesson](docs/lessons/08-two-player-match-rules.md) covers room codes, turn order, and the scoreboard model. The [join-by-code lesson](docs/lessons/09-join-by-code.md) explains the two-phone room flow and Vercel database setup.

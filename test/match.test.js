@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { createRoom, joinRoom, maxTurnScore, roomSnapshot, submitTurn } from '../src/match.js';
-import { makeRoomCode, normalizeRoomCode } from '../src/room-code.js';
+import { normalizeRoomCode } from '../src/room-code.js';
 
-const code = 'AB3M7X';
+const code = 'ORBI';
 const hostId = 'internal-host';
 const guestId = 'internal-guest';
 const waiting = () => createRoom({ code, hostId });
@@ -11,14 +11,9 @@ const playing = () => joinRoom(waiting(), guestId).room;
 const play = (room, playerId, turnNumber, score) => submitTurn(room, { playerId, turnNumber, score });
 const expectError = (result, error) => assert.deepEqual(result, { ok: false, error });
 
-test('six-symbol room codes ignore case, spaces and hyphens and exclude similar characters', () => {
-  assert.equal(normalizeRoomCode(' ab3-m7x '), code);
-  const random = { getRandomValues: bytes => { bytes.set([0, 31, 32, 63, 192, 255]); return bytes; } };
-  assert.equal(makeRoomCode(random), '2Z2Z2Z');
-  const generated = makeRoomCode();
-  assert.equal(generated.length, 6);
-  assert.equal(normalizeRoomCode(generated), generated);
-  for (const invalid of ['A1BM7X', 'OI3M7X', 'AB3*M7X', 'AB3M7', null]) {
+test('room codes accept four letters and ignore case and surrounding space', () => {
+  assert.equal(normalizeRoomCode(' orbi '), code);
+  for (const invalid of ['ORB1', 'OR-BI', 'OR BI', 'ORBIS', 'FOO', null]) {
     assert.equal(normalizeRoomCode(invalid), null);
   }
   assert.throws(() => createRoom({ code: 'bad', hostId }), TypeError);

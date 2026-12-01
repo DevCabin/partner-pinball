@@ -5,6 +5,7 @@ import { addPoints, createGame, launchBall, loseBall, pauseGame, resumeGame } fr
 import { bindFlipperInput } from './input.js';
 import { drawBall, drawBlackHole, drawDrainGuides, drawPads, drawPlanet, drawStars, planets } from './orbital-table.js';
 import { createOrbitalTurn, drain, guides, hitFeedbackSeconds, multiballTarget, stepOrbitalTurn, table, wall } from './orbital-turn.js';
+import { bindRoomClient } from './room-client.js';
 import { drawRamp, ramp } from './ramp.js';
 import { drawUfo, drawUfoPath } from './ufo.js';
 
@@ -23,6 +24,13 @@ const flippers = { left: makeFlipper(68, 1), right: makeFlipper(232, -1) };
 const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 let turn = createOrbitalTurn();
 let game = createGame();
+let roomId = null;
+let roomPhaseKey = '';
+let localTurnNumber = null;
+const roomClient = bindRoomClient({
+  canEnter: () => game.phase === 'ready' || game.phase === 'game-over',
+  onChange: syncRoom,
+});
 
 const step = 1 / 120; // Seconds per simulation update.
 const maxFrameTime = 0.1; // Don't catch up more than 100 ms at once.
@@ -58,7 +66,10 @@ function update(dt) {
     if (event.points) changeScore(event.points);
     showTurnEvent(event);
   }
-  if (!turn.balls.length && loseBall(game)) updateHud();
+  if (!turn.balls.length && loseBall(game)) {
+    if (roomId && localTurnNumber !== null) roomClient.finishTurn(localTurnNumber, game.score);
+    updateHud();
+  }
 }
 
 function showTurnEvent(event) {
@@ -134,9 +145,12 @@ function updateHud() {
     status.textContent = 'Ramp: 100 per light.';
   } else if (game.phase === 'in-play' && turn.balls.some(actor => actor.hole.remaining > 0)) {
     status.textContent = 'Black hole! Waiting to eject.';
+  } else if (roomId && (game.phase === 'game-over' || (game.phase === 'ready' && !canLaunchRoomTurn()))) {
+    status.textContent = '';
   } else {
     status.textContent = message;
   }
+  roomClient.render();
 }
 
 function draw() {
@@ -235,8 +249,42 @@ action.addEventListener('click', () => {
   setPaused(game.phase === 'in-play');
 });
 
+function resetLocalGame(balls) {
+  input.clear();
+  game = createGame(balls);
+  turn = createOrbitalTurn();
+  canvas.classList.remove('multiball-alert');
+  resetClock();
+}
+
+function canLaunchRoomTurn() {
+  const { grant, session } = roomClient.state();
+  const next = session?.room.nextTurn;
+  return !grant?.pending && next?.seat === session?.seat && next?.number === localTurnNumber;
+}
+
+function syncRoom({ grant, session }) {
+  const id = grant?.sessionId ?? null;
+  const next = session?.room.nextTurn;
+  const key = `${id}:${session?.room.phase}:${next?.number}`;
+  if (roomId !== id) {
+    roomId = id;
+    localTurnNumber = null;
+    resetLocalGame(id ? 1 : 3);
+  }
+  if (key === roomPhaseKey) return;
+  roomPhaseKey = key;
+  if (next && next.seat === session.seat && next.number !== localTurnNumber) {
+    localTurnNumber = next.number;
+    resetLocalGame(1);
+  }
+  updateHud();
+}
+
 function startFromFlipper() {
-  if (game.phase === 'game-over') game = createGame();
+  if (roomClient.state().joining) return;
+  if (roomId && !canLaunchRoomTurn()) return;
+  if (!roomId && game.phase === 'game-over') game = createGame();
   if (!launchBall(game)) return;
 
   turn = createOrbitalTurn();
@@ -246,6 +294,7 @@ function startFromFlipper() {
 }
 
 updateHud();
+roomClient.start();
 
 action.addEventListener('keydown', event => {
   if (event.repeat && (event.code === 'Enter' || event.code === 'Space')) {

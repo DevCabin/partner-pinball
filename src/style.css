@@ -127,3 +127,58 @@ button:focus-visible {
 @media (prefers-reduced-motion: reduce) {
   #table.multiball-alert { animation: none; }
 }
+
+.machine.room-panel-open #table {
+  inline-size: min(100%, max(9rem, calc((100svh - 15rem) * 0.6)));
+}
+
+.room-panel {
+  background: #1c2a3c;
+  border-radius: 0.5rem;
+  padding: 0.3rem 0.6rem;
+}
+
+#room-form,
+#room-info {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+#room-form[hidden],
+#room-info[hidden] {
+  display: none;
+}
+
+.room-panel input,
+.room-panel button {
+  min-block-size: 2.75rem;
+  padding: 0.4rem 0.7rem;
+  border: 1px solid #587188;
+  border-radius: 0.4rem;
+  background: #132237;
+  color: inherit;
+  font: inherit;
+}
+
+.room-panel input {
+  flex: 1;
+  min-inline-size: 0;
+  text-transform: uppercase;
+}
+
+.room-panel button {
+  flex: none;
+}
+
+.room-panel input:focus-visible {
+  outline: 2px solid #f6a85e;
+  outline-offset: 2px;
+}
+
+#room-message {
+  margin: 0.2rem 0 0;
+  color: #c1dcf0;
+  font-size: 0.85rem;
+}

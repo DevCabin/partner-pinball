@@ -1,10 +1,10 @@
 # Lesson 8: Two-player match rules
 
-**Outcome:** Run a complete six-turn match in tests before adding a server or UI. The live solo table is unchanged. There is no room players can join from two devices yet.
+**Outcome:** Run a complete six-turn match in tests before adding a server or UI. This lesson models the rules without networking. See [Lesson 9](09-join-by-code.md) for the live implementation and storage requirement.
 
 ## The rules
 
-- The host opens a room with a six-character code. The room waits until one guest joins. A third player can't take a seat.
+- The host opens a room with a four-letter code. The room waits until one guest joins. A third player can't take a seat.
 - The host starts. Players alternate for three turns each, six total.
 - A turn is one launch and everything it triggers. If Multiball adds a ball, the turn continues until both balls drain. Submit the **score for that turn**, not the player's running total.
 - A black-hole penalty can make a turn score negative. Higher combined score wins, and equal combined scores are a tie.

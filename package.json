@@ -13,6 +13,10 @@
     "node": "24.x"
   },
   "devDependencies": {
+    "@electric-sql/pglite": "0.6.1",
     "vite": "8.4.0"
+  },
+  "dependencies": {
+    "pg": "8.23.1"
   }
 }
