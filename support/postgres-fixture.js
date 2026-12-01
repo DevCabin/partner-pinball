@@ -3,8 +3,8 @@ import { makePostgresStore } from '../server/postgres-rooms.js';
 
 // PGlite runs PostgreSQL's engine in-process. Serialize borrowed clients
 // because its one local connection cannot run overlapping transactions.
-export function createTestStore() {
-  const db = new PGlite();
+export function createTestStore(dataDir) {
+  const db = new PGlite(dataDir);
   let previous = Promise.resolve();
   const pool = {
     async connect() {

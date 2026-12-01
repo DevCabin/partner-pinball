@@ -1,5 +1,7 @@
 # Mobile Pinball: Build It, Understand It, Teach It
 
+This is the original roadmap. See the [course and checkpoints](course.md) for what shipped and the [release playtest](release-playtest.md) for current sign-off. The implementation uses player-chosen four-letter codes and a serialized PostgreSQL room update rather than generated codes or a separate SQL turn table.
+
 **Goal:** Build a mobile-first pinball game in HTML, CSS, and JavaScript. First ship a playable solo table. Then let two people on separate phones enter the same room code, alternate turns, and try to beat each other's score.
 
 **Learning goal:** Be able to explain the code, predict what a change will do, and debug it when that prediction is wrong. Copy-pasting the starter or lesson code is fine. We won't spend a lesson typing boilerplate or jump straight to a finished game.

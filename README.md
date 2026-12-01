@@ -2,6 +2,8 @@
 
 A mobile-first pinball game built lesson by lesson with vanilla JavaScript, Canvas 2D, and Vite. The Orbital Table is a three-ball space pinball round with three 50-point planets, bonus docking lanes, a black hole, a five-light ramp, and multiball after three black-hole catches in one turn. Tap either flipper or press a left/right arrow key to launch. Use Pause or P to pause.
 
+[Play on Vercel](https://pinball-bay.vercel.app/) · [Course and downloadable starter](docs/course.md) · [Two-phone playtest](docs/release-playtest.md)
+
 ## Run locally
 
 Use Node **24.22.3**, pinned in `.nvmrc`. Use a Node version manager that reads this file, or select that version manually.
@@ -25,15 +27,15 @@ On a trusted shared Wi-Fi network, run `npm run dev -- --host 0.0.0.0` and open 
 2. Keep the Vite preset. The checked-in `vercel.json` runs `npm ci`, builds with `npm run build`, and serves `dist`. Vercel uses the supported Node 24.x runtime; the local setup pins the patch version for reproducibility.
 3. Deploy and open the resulting HTTPS URL. Solo needs no environment variables. Two-player rooms need the [Postgres connection](docs/lessons/09-join-by-code.md#deploy-the-room-service). Confirm that the three planets, numbered docks, ramp lights, and launch from either flipper appear at a phone width.
 
-After GitHub is connected to the project, use Vercel previews to check lesson branches before merging. Later, the same project can serve Vercel Functions under `/api` and store room state in a managed database. Keep future database credentials server-side and separate between Preview and Production. See [Vite on Vercel](https://vercel.com/docs/frameworks/frontend/vite).
+Use Vercel previews to check lesson branches before merging. The deployed Vercel Function under `/api/rooms` uses managed PostgreSQL. Keep credentials server-side and use a separate test database for Preview. See [Vite on Vercel](https://vercel.com/docs/frameworks/frontend/vite).
 
-Run `npm test` to check physics, flipper geometry, and solo game rules without a browser.
+Run `npm test` to check physics, input, solo and multiplayer rules, and database recovery without a browser.
 
 ## Where to start reading
 
 | File | Why it's here |
 | --- | --- |
-| `index.html` | Declares the heading, score, Canvas, and future controls. Its module script loads `main.js`. |
+| `index.html` | Declares the heading, score, Canvas, touch controls, and room form. Its module script loads `main.js`. |
 | `src/main.js` | The JavaScript entry point. It runs the simulation clock and draws the table and ball. |
 | `src/physics.js` | Advances the ball and resolves wall and circular bumper collisions. |
 | `src/game.js` | Controls launches, pauses, drains, and score across balls. |
