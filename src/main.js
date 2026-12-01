@@ -4,10 +4,11 @@ import { advanceFlipper, flipperTip, makeFlipper } from './flippers.js';
 import { addPoints, createGame, launchBall, loseBall, pauseGame, resumeGame } from './game.js';
 import { bindFlipperInput } from './input.js';
 import { drawBall, drawBlackHole, drawDrainGuides, drawPads, drawPlanet, drawStars, planets } from './orbital-table.js';
-import { createOrbitalTurn, drain, guides, hitFeedbackSeconds, multiballTarget, stepOrbitalTurn, table, wall } from './orbital-turn.js';
+import { createOrbitalTurn, drain, guides, hitFeedbackSeconds, multiballTarget, stepOrbitalTurn, table, wall, wallBumpers } from './orbital-turn.js';
 import { bindRoomClient } from './room-client.js';
 import { drawRamp, ramp } from './ramp.js';
 import { drawUfo, drawUfoPath } from './ufo.js';
+import { drawWallBumper } from './wall-bumpers.js';
 
 const canvas = document.querySelector('#table');
 const ctx = canvas.getContext('2d');
@@ -187,6 +188,10 @@ function draw() {
   drawBlackHole(ctx, blackHole, Math.max(0, ...turn.balls.map(actor => actor.hole.remaining)));
   for (const [index, planet] of planets.entries()) {
     drawPlanet(ctx, planet, turn.planetFlashes[index] / hitFeedbackSeconds, reducedMotion.matches);
+  }
+
+  for (const [index, bumper] of wallBumpers.entries()) {
+    drawWallBumper(ctx, bumper, turn.wallFlashes[index] > 0);
   }
 
   for (const flipper of Object.values(flippers)) {

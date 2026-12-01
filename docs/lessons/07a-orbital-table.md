@@ -58,3 +58,13 @@ The faint dashed line is a flight path, not a rail. The first UFO arrives after 
 The ramp and UFO use the same distance-along-a-curve helper. In `ufo.js`, the waits, flights, and explosions are separate states. That is why the next ten seconds do not begin while the current ship is still visible. The pause system freezes all three states.
 
 Regular UFOs pay 500 on the first hit. The red UFO keeps a count of two hits and has two visible lamps. On the first hit a lamp goes out, but the score does not change. The collision code stores the ball objects currently touching it in a set. A ball still overlapping on the next frame is the same contact; if it separates and returns, or another ball hits, that is a new one. The second hit destroys the red ship and pays 750 once. Balls on the ramp, in a dock, or in the black hole can't hit the UFO.
+
+## Field lesson: wall bumpers that save some gutter balls
+
+The two small teal triangles above the flippers are separate from the bottom drain guides. They stick out just 18 table units. A wall-hugging ball can hit an angled face and head toward the flippers, but a ball farther out can still slip by. They flash on impact and award no points.
+
+- **One shape, two jobs.** `wall-bumpers.js` uses the same three vertices for the Canvas drawing and the collision. The two bumpers mirror each other. The wall is their back; only the two exposed faces interact with the ball.
+- **The tip is not an infinite line.** Find the closest point along each face, clamping the projection to the segment endpoints. Compare the distance with the ball radius. A hit near the tip gets a normal pointing away from the tip, rather than an invisible extra stretch of wall.
+- **Separate first, then bounce.** Push an overlapping ball out of the triangle, then reverse only the velocity into that surface. If it is already moving away, do not kick it again. A falling ball hitting the top face picks up inward speed because that face is angled toward the middle.
+
+**Try it:** Compare a drop that hugs the wall to one that falls just inside the tip. The first might give you a chance to flip, while the second can still drain. **Debugging exercise:** In the wall-bumper tests, change the left starting x from 28 to 47. Predict why moving the ball away from the wall makes it *less* likely to be saved.

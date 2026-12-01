@@ -5,6 +5,7 @@ import { makeDrainGuides, orbitalLaunch, pads, planets } from './orbital-table.j
 import { resolveBumper, stepBall } from './physics.js';
 import { advanceRamp, enterRamp } from './ramp.js';
 import { createUfo, stepUfo } from './ufo.js';
+import { makeWallBumpers, resolveWallBumper } from './wall-bumpers.js';
 
 export const table = { width: 300, height: 500 };
 export const wall = { inset: 12, lineWidth: 4 };
@@ -17,6 +18,7 @@ const bounds = {
   bottom: table.height - innerEdge,
 };
 export const guides = makeDrainGuides(bounds, drain);
+export const wallBumpers = makeWallBumpers(bounds);
 export const hitFeedbackSeconds = 0.28;
 export const multiballTarget = 3;
 const physics = { bounds, drain, guides, gravity: 560, restitution: 0.78 };
@@ -37,6 +39,7 @@ export function createOrbitalTurn() {
     blackHoleHits: 0,
     multiball: 'locked',
     planetFlashes: planets.map(() => 0),
+    wallFlashes: wallBumpers.map(() => 0),
     rampLights: 0,
     ufo: createUfo(),
   };
@@ -77,6 +80,9 @@ function stepBallInTurn(turn, actor, flippers, dt, events) {
       turn.planetFlashes[index] = hitFeedbackSeconds;
       events.push({ points: planet.points });
     }
+  }
+  for (const [index, bumper] of wallBumpers.entries()) {
+    if (resolveWallBumper(ball, bumper)) turn.wallFlashes[index] = hitFeedbackSeconds;
   }
   for (const flipper of flippers) resolveFlipper(ball, flipper);
 
@@ -133,6 +139,9 @@ export function stepOrbitalTurn(turn, flippers, dt) {
   const events = [];
   for (let i = 0; i < turn.planetFlashes.length; i++) {
     turn.planetFlashes[i] = Math.max(0, turn.planetFlashes[i] - dt);
+  }
+  for (let i = 0; i < turn.wallFlashes.length; i++) {
+    turn.wallFlashes[i] = Math.max(0, turn.wallFlashes[i] - dt);
   }
   for (const actor of turn.balls) stepBallInTurn(turn, actor, flippers, dt, events);
 
