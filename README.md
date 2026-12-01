@@ -2,7 +2,9 @@
 
 A mobile-first pinball game built lesson by lesson with vanilla JavaScript, Canvas 2D, and Vite. The Orbital Table is a three-ball space pinball round with three 50-point planets, bonus docking lanes, a black hole, a five-light ramp, and multiball after three black-hole catches in one turn. Tap either flipper or press a left/right arrow key to launch. Use Pause or P to pause.
 
-[Play on Vercel](https://pinball-bay.vercel.app/) · [Course and downloadable starter](docs/course.md) · [Two-phone playtest](docs/release-playtest.md)
+[Play on Vercel](https://pinball-bay.vercel.app/) · [Course and downloadable starter](docs/course.md) · [Two-phone playtest](docs/release-playtest.md) · [Open work](todo.md)
+
+The current release is ready for physical-phone testing. See [todo.md](todo.md) for the release sign-off, wider-launch requirements, and optional course-publishing work.
 
 ## Run locally
 

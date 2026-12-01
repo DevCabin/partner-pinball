@@ -1,5 +1,7 @@
 # Lesson 5: Mobile flippers
 
+> This lesson describes its checkpoint. For the live build, use the [phone sign-off](../release-playtest.md); [todo.md](../../todo.md) tracks what is still open. Find the reference code in the [course index](../course.md).
+
 **Outcome:** On the deployed page, hold the left and right buttons independently or together. On a keyboard, use Left and Right arrows. You can also focus a flipper button and hold Space or Enter. Hit **Replay** to reset the demo. On its first trip back down, the ball heads for the left flipper; tap as it approaches, around two seconds into the demo. A well-timed swing sends it higher than a passive bounce.
 
 **Starting point:** [Lesson 4's circular bumper](https://github.com/DevCabin/partner-pinball/commit/df02a1ede7d08758cf4d03e87738deb4ea171b99). No drain, ball count, or full game state yet.

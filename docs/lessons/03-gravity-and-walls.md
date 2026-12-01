@@ -1,5 +1,7 @@
 # Lesson 3: Gravity and wall bounces
 
+> This lesson describes its checkpoint. See the [course index](../course.md) for its reference code and [todo.md](../../todo.md) for current release work.
+
 **Outcome:** The ball falls, bounces off the table, and rebounds less each time. Refresh the deployed page to replay. The walls form a closed box; the drain and flippers are later lessons.
 
 **Starting point:** [Lesson 2's fixed timing loop](https://github.com/DevCabin/partner-pinball/commit/04eff58d66ab80a661c6cb8da7ddb8860b370932). That clock and the Canvas resize logic are unchanged.

@@ -1,5 +1,7 @@
 # Lesson 4: Bumpers and scoring
 
+> This lesson describes its checkpoint. See the [course index](../course.md) for its reference code and [todo.md](../../todo.md) for current release work.
+
 **Outcome:** Refresh the deployed page. The ball hits the orange bumper about half a second into the demo, deflects, and the score changes from 0 to 100. If the ball leaves the bumper and returns for a separate hit, that can earn another 100.
 
 **Starting point:** [Lesson 3's wall physics](https://github.com/DevCabin/partner-pinball/commit/7508884233711b0b2944975f959edfd1075802a9). We kept the same launch, gravity, walls, and clock.

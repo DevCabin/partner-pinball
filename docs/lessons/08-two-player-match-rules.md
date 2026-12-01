@@ -1,5 +1,7 @@
 # Lesson 8: Two-player match rules
 
+> This lesson describes its checkpoint. See the [course index](../course.md) for its reference code and [todo.md](../../todo.md) for current release work.
+
 **Outcome:** Run a complete six-turn match in tests before adding a server or UI. This lesson models the rules without networking. See [Lesson 9](09-join-by-code.md) for the live implementation and storage requirement.
 
 ## The rules

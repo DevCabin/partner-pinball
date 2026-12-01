@@ -1,5 +1,7 @@
 # Lesson 2: Animation and time
 
+> This lesson describes its checkpoint. See the [course index](../course.md) for its reference code and [todo.md](../../todo.md) for current release work.
+
 **Outcome:** The ball moves right at a steady speed in table coordinates. It reappears on the left when it reaches the demo boundary. This wrap is temporary; no forces or collisions are involved.
 
 **Starting point:** [Lesson 1's stationary ball](https://github.com/DevCabin/partner-pinball/commit/5ac4b9ef3955d9841d20e94389693afb52be37a5).

@@ -2,6 +2,8 @@
 
 **Start here:** [Download the Vite starter ZIP](https://github.com/DevCabin/partner-pinball/archive/fc548cc75916aaceb10564213e2995827a688aae.zip) or open the [starter checkpoint](https://github.com/DevCabin/partner-pinball/tree/checkpoint-00). The ZIP contains the empty table shell, not the finished game. Follow its README to run it or make a Vercel preview. If you're here to play, use [the live game](https://pinball-bay.vercel.app/) instead.
 
+The lessons document their playable checkpoints. For live-game status or optional course-publishing work, see [todo.md](../todo.md).
+
 **Lesson rhythm:** Open the notes, inspect the matching commit diff, predict one change, and prove it in a running build. If the module doesn't work yet, compare against the checkpoint before stacking another change on top. Lessons 9 and 10 share a checkpoint because the room UI, scoring and polling first shipped together.
 
 | Lesson | Notes | Reference |

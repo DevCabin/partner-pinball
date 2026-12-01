@@ -1,5 +1,7 @@
 # Design interlude: The Orbital Table
 
+> This lesson describes its checkpoint. See the [course index](../course.md) for its reference code and [todo.md](../../todo.md) for current release work.
+
 The solo table now has a space theme. All three planets are 50-point bumpers. The smaller purple planet sits behind the two outer ones, closer to the docks. Its rings are artwork, not a larger collision surface. The ship is represented by a plain bright ball.
 
 The ball, planets and dock mouths are scaled down together. Their collision dimensions match the art, while the point labels stay large enough to read on a phone.

@@ -1,5 +1,7 @@
 # Lesson 6: Launch, drain, and restart
 
+> This lesson describes its checkpoint. See the [course index](../course.md) for its reference code and [todo.md](../../todo.md) for current release work.
+
 **Outcome:** Launch and play three balls. When a ball goes down the drain, the score stays and one ball is used. Once all three are gone, New game resets the score and ball count.
 
 **Starting point:** [Lesson 5's mobile flippers](https://github.com/DevCabin/partner-pinball/commit/e0190266e4e2b61d252e891755837f26e4b48b43). The fixed timestep, bumper, and touch controls are unchanged.

@@ -1,5 +1,7 @@
 # Lesson 1: Draw a responsive table and a stationary ball
 
+> This lesson describes its checkpoint. See the [course index](../course.md) for its reference code and [todo.md](../../todo.md) for current release work.
+
 **Outcome:** Draw a crisp 300 × 500 pinball table with one motionless ball. Start with [the empty Vite skeleton](https://github.com/DevCabin/partner-pinball/tree/checkpoint-00). The [reference implementation](https://github.com/DevCabin/partner-pinball/commit/5ac4b9ef3955d9841d20e94389693afb52be37a5) is a single runnable diff. Apply that diff to the starter, then use `npm ci` and `npm run dev`, or open a Vercel preview.
 
 ## The three coordinate systems

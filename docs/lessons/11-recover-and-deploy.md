@@ -1,5 +1,7 @@
 # Lesson 11: Recover a room and ship the Vercel build
 
+> The deployment is live. [todo.md](../../todo.md) tracks outstanding physical-device sign-off and the separate public-launch gate. See the [course index](../course.md) for the reference commit.
+
 **Outcome:** Deploy one HTTPS app that serves both the game and room API and can recover a match after a refresh or server restart. Start with [Lesson 10](10-submit-and-sync.md). See the [storage compatibility change](https://github.com/DevCabin/partner-pinball/commit/a8e24f85a82cfd3cc4de4b8e8009a1f506d978ff) and the [release playtest](../release-playtest.md).
 
 ## What survives what?

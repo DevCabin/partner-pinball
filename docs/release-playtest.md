@@ -1,5 +1,7 @@
 # Partner Pinball: two-phone sign-off
 
+[todo.md](../todo.md) tracks what remains open. Use this page to run the physical-phone checks and record the result.
+
 [Open the live game](https://pinball-bay.vercel.app/) on both phones. Refresh both first. If available, use iPhone Safari + Android Chrome, with one phone on Wi-Fi and one on cellular. If you have matching devices or both are on one network, run it anyway and record what you used.
 
 | Check | What should happen |
@@ -24,4 +26,12 @@ The December 1 wrap-up covered the [current gameplay build](https://github.com/D
 - **69 automated tests** and a production build passed, including a reopened local PostgreSQL test database and an expired finished session.
 - **Mobile Chromium at 320 × 568 and 390 × 844:** Six real alternating turns, preserved Rematch vote after refresh, guest opening the rematch, and exit on both screens. A separate run rejected a third seat, dropped the HTTP response after a turn was saved, verified the retry was counted once, and restarted an unfinished ball after refresh without changing the active seat. The landscape viewport check found no horizontal overflow.
 - **Hosted smoke test:** Six accepted turns, two-vote rematch, stale score rejected, and temporary room removed against the live Vercel API.
-- **Still pending:** The latest build on physical phones, including Safari and Android Chrome if available. Before broad promotion, add and verify API rate limiting separately.
+## Physical phone results
+
+Pending for the current build. An earlier two-phone match worked; this pass covers the later flipper fixes and rematch.
+
+| Phone A / browser | Phone B / browser | Networks | Score and turn order matched | Rematch and exit | Flipper behavior |
+| --- | --- | --- | --- | --- | --- |
+| Pending | Pending | Pending | Pending | Pending | Pending |
+
+Use [todo.md](../todo.md) for the separate public-launch gate.

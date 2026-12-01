@@ -1,5 +1,7 @@
 # Lesson 9: Connect two phones by code
 
+> This lesson describes its checkpoint. See the [course index](../course.md) for its reference code and [todo.md](../../todo.md) for current release work.
+
 1. Before launching a ball, type **four letters** in the field beneath the flippers and select **Enter code**.
 2. On a second phone, open the same deployed site, enter the same four letters, and submit. The person who entered first starts. There are three rounds, with one turn each per round.
 3. Either player can select **End game** to close the live session and make the code available again. The other screen returns to solo on its next poll. Finishing normally also releases the code and leaves the result available briefly.

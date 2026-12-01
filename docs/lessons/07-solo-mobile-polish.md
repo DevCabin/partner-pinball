@@ -1,5 +1,7 @@
 # Lesson 7: Solo mobile polish
 
+> This lesson describes its checkpoint. For the live build, use the [phone sign-off](../release-playtest.md); [todo.md](../../todo.md) tracks what is still open. Find the reference code in the [course index](../course.md).
+
 **Outcome:** Pause a live ball, switch away without losing it, and resume from the same spot. The main control stays in the keyboard focus path through Launch, Pause, Resume, and Launch next ball.
 
 **Starting point:** [Lesson 6's three-ball round](https://github.com/DevCabin/partner-pinball/commit/59fee6cda3c198dee2d5ac02ce55b39743186edc). The trajectory, scoring, and drain rules are unchanged.

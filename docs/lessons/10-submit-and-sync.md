@@ -1,5 +1,7 @@
 # Lesson 10: Submit one turn and sync both scoreboards
 
+> This lesson describes its checkpoint. See the [course index](../course.md) for its reference code and [todo.md](../../todo.md) for current release work.
+
 **Outcome:** Connect a local drain to one server-owned turn. Both phones converge on the same score even if the sender never receives its first response. Start with [Lesson 9](09-join-by-code.md). The [room implementation diff](https://github.com/DevCabin/partner-pinball/commit/a74e68b068ddbc30b4fe0257df538986dc13614c) includes the first version of this flow; the [rematch diff](https://github.com/DevCabin/partner-pinball/commit/8ae762383711df1ced915b1c15298bbb9ce3954b) adds the match number.
 
 ## From drain to scoreboard
