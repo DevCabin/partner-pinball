@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { randomUUID } from 'node:crypto';
+import { readRoomDatabaseUrl } from '../server/postgres-rooms.js';
 import { handleRoomRequest } from '../server/rooms.js';
 import { createTestStore } from '../support/postgres-fixture.js';
 
@@ -62,4 +63,11 @@ test('an abandoned waiting code expires and a new host can use it', async () => 
   const next = await call('enter', 'VOID', randomUUID(), {}, time + 16 * 60_000);
   assert.equal(next.body.seat, 'host');
   assert.notEqual(next.body.sessionId, original.body.sessionId);
+});
+
+test('accepts the Vercel Storage prefix and still accepts the standard variables', () => {
+  assert.equal(readRoomDatabaseUrl({ STORAGE_DATABASE_URL: 'storage-example' }), 'storage-example');
+  assert.equal(readRoomDatabaseUrl({ DATABASE_URL: 'manual-example', STORAGE_DATABASE_URL: 'storage-example' }), 'manual-example');
+  assert.equal(readRoomDatabaseUrl({ DATABASE_URL: ' ', POSTGRES_URL: 'postgres-example' }), 'postgres-example');
+  assert.equal(readRoomDatabaseUrl({}), undefined);
 });

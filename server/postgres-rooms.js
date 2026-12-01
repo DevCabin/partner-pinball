@@ -1,3 +1,7 @@
+export function readRoomDatabaseUrl(env) {
+  return env.DATABASE_URL?.trim() || env.STORAGE_DATABASE_URL?.trim() || env.POSTGRES_URL?.trim();
+}
+
 const table = 'partner_pinball_rooms';
 const schema = `
   CREATE TABLE IF NOT EXISTS ${table} (

@@ -1,5 +1,5 @@
 import { Pool } from 'pg';
-import { makePostgresStore } from '../server/postgres-rooms.js';
+import { makePostgresStore, readRoomDatabaseUrl } from '../server/postgres-rooms.js';
 import { handleRoomRequest } from '../server/rooms.js';
 
 let store;
@@ -24,7 +24,7 @@ export default async function rooms(req, res) {
     return res.status(400).json({ error: 'INVALID_REQUEST' });
   }
 
-  const connectionString = process.env.DATABASE_URL || process.env.POSTGRES_URL;
+  const connectionString = readRoomDatabaseUrl(process.env);
   if (!connectionString) return res.status(503).json({ error: 'ROOMS_NOT_CONFIGURED' });
   try {
     if (!store) {

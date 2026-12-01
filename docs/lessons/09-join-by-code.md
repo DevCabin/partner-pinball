@@ -8,7 +8,7 @@ Solo play still works if you leave the field blank. Refreshing the same browser 
 
 ## Deploy the room service
 
-The Vercel project needs a PostgreSQL database. In **Vercel → Storage**, connect a managed Postgres database to this project, or add the pooled connection URL for an existing PostgreSQL database as the server environment variable **`DATABASE_URL`** (the fallback name is **`POSTGRES_URL`**). Add it to Production, use a separate database for Preview if you enable it there, and redeploy. Do not put the URL in a `VITE_` variable or commit it. The database role must be able to create the room table and its indexes on first use. See [Vercel storage integrations](https://vercel.com/docs/marketplace-storage).
+The Vercel project needs a PostgreSQL database. In **Vercel → Storage**, connect a managed Postgres database to this project, or add the pooled connection URL for an existing PostgreSQL database as the server environment variable **`DATABASE_URL`** (Vercel’s **`STORAGE_DATABASE_URL`** and **`POSTGRES_URL`** also work). Add it to Production, use a separate database for Preview if you enable it there, and redeploy. Do not put the URL in a `VITE_` variable or commit it. The database role must be able to create the room table and its indexes on first use. See [Vercel storage integrations](https://vercel.com/docs/marketplace-storage).
 
 The UI shows an explicit message if storage is not configured. This is a typical git-deployed Vite front end with a same-origin Vercel Function at `/api/rooms`. No extra server needs to be kept running.
 
