@@ -243,10 +243,19 @@ function resetClock() {
   accumulator = 0;
 }
 
+function resetFlippers() {
+  input.clear();
+  for (const flipper of Object.values(flippers)) {
+    flipper.travel = 0;
+    flipper.angularVelocity = 0;
+  }
+  needsRedraw = true;
+}
+
 function setPaused(paused) {
   const changed = paused ? pauseGame(game) : resumeGame(game);
   if (!changed) return;
-  input.clear();
+  resetFlippers();
   resetClock();
   updateHud();
 }
@@ -256,7 +265,7 @@ action.addEventListener('click', () => {
 });
 
 function resetLocalGame(balls) {
-  input.clear();
+  resetFlippers();
   game = createGame(balls);
   turn = createOrbitalTurn();
   canvas.classList.remove('multiball-alert');

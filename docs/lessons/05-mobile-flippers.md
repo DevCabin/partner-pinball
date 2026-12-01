@@ -32,3 +32,13 @@ A phone playtest found that rapid flipper taps could leave text highlighted. A f
 **Try it on a phone:** Rapidly alternate the flippers, then hold one for two seconds while tapping the other. Slide a held thumb just off its button and lift it. Neither flipper should stick, and no selection handles or menu should interrupt the ball. Then tap the room-code field and confirm you can still type and edit the code.
 
 **Debugging exercise:** In DevTools, disable the `user-select` declarations. Predict which browser behavior becomes possible again, and which is still controlled by `touch-action`.
+
+## Field test: recover a missing flipper release
+
+A flipper that stays raised can be a stale input or a stale drawing. We found both failure paths in tests, but the exact trigger on the reporting device was not observed.
+
+- **Release the pointer ID, not the last button tapped.** `input.js` listens for `pointerup` and `pointercancel` on the window as well as for capture loss at the button. So a release outside the button can still clear exactly the pointer that ended.
+- **Let native touch endings recover lost input.** When a button has no touches left, clear its tracked touch IDs, not the other thumb or the keyboard. If the whole page has zero touches left, clear all leftover touch IDs. Mouse and pen movement with the primary button up can also retire a stale hold.
+- **Reset the pose, not just the button.** A paused game doesn't advance the flipper's return animation. On pause or a room reset, return the flippers to rest and request a fresh draw explicitly.
+
+**Try it:** Hold both flippers, slide the left thumb off its button, and release just that thumb. The left should drop while the right stays up. Then pause or switch apps with a flipper raised; it should be at rest on return. Repeat with quick alternating taps.
