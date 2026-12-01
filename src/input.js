@@ -15,11 +15,17 @@ export function bindFlipperInput(buttons, onPress) {
     const button = buttons[side];
     button.addEventListener('pointerdown', event => {
       if (event.button !== 0 || pointers[side].has(event.pointerId)) return;
+      // Avoid touch/pen compatibility mouse actions without changing mouse focus.
+      if (event.pointerType === 'touch' || event.pointerType === 'pen') {
+        event.preventDefault();
+      }
       pointers[side].add(event.pointerId);
       button.setPointerCapture(event.pointerId);
       syncButtons();
       onPress();
     });
+    // A long press can still raise a context menu after a canceled pointerdown.
+    button.addEventListener('contextmenu', event => event.preventDefault());
     button.addEventListener('click', event => {
       // A click from assistive technology may not have a preceding pointer event.
       if (event.detail === 0) onPress();

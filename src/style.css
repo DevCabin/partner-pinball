@@ -90,10 +90,16 @@ body {
   font: inherit;
 }
 
+/* Cover the gaps around and between the flippers too, not the room UI. */
+.controls,
+.controls button {
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+
 .controls button {
   touch-action: none;
-  user-select: none;
-  -webkit-user-select: none;
 }
 
 .controls button[data-held='true'] {

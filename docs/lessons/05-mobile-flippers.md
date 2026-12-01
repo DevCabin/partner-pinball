@@ -19,3 +19,16 @@ This is a simplified rotating capsule, not a full rigid-body solver. We cap the 
 - [ ] Press both at once. Lift one finger; only that flipper should release. Slide a finger off a button and release; it must not stay stuck.
 - [ ] Tap **Replay** and time a left swing just before the first descending ball reaches the flipper. Compare the rebound with holding it up early.
 - [ ] Try the same check on a physical iPhone and Android phone when available. Emulation isn't a substitute for those runs.
+
+## Field test: keep browser gestures out of gameplay
+
+A phone playtest found that rapid flipper taps could leave text highlighted. A flipper touch is a game input, but the browser can try to interpret that same touch as a native gesture. These are separate mechanisms:
+
+- `touch-action: none` on the buttons tells the browser not to pan or zoom the page when a gesture starts there. It does not turn off text selection.
+- `user-select: none` (plus the WebKit-prefixed spelling) now covers the flipper strip, not just its buttons. `-webkit-touch-callout: none` also opts that strip out of Safari's native touch-and-hold callout.
+- `pointerdown` still drives the flipper immediately and captures that pointer ID. Canceling the touch/pen default action suppresses compatibility mouse actions without changing ordinary mouse focus. We cancel `contextmenu` on the buttons separately because canceling `pointerdown` is not a guarantee that a context-menu event will not fire.
+- Real buttons, Arrow keys, Enter/Space, and the activation click fallback stay in place. The room-code input, copy outside the strip, and page-level gestures outside the buttons are not disabled.
+
+**Try it on a phone:** Rapidly alternate the flippers, then hold one for two seconds while tapping the other. Slide a held thumb just off its button and lift it. Neither flipper should stick, and no selection handles or menu should interrupt the ball. Then tap the room-code field and confirm you can still type and edit the code.
+
+**Debugging exercise:** In DevTools, disable the `user-select` declarations. Predict which browser behavior becomes possible again, and which is still controlled by `touch-action`.
